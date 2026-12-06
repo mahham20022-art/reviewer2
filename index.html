@@ -59,88 +59,94 @@ button{font:inherit;color:inherit;cursor:pointer}
 </head>
 <body>
 <style>
-/* intro, in the family of ICUCalc and Med100: drifting light, a line that draws itself (here a forest plot, the reviewer's own trace),
-   four lenses orbiting into one design, a bloom, the wordmark assembling letter by letter, a sweep of light */
-#splash{position:fixed;inset:0;z-index:100;overflow:hidden;display:grid;place-items:center;align-content:center;background:#070B14;color:#ECEFF4;transition:opacity .6s ease,transform .6s ease;font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif}
-#splash.gone{opacity:0;transform:scale(1.03);pointer-events:none}
-.sp-blob{position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(70px);opacity:.28;animation:sp-drift 9s ease-in-out infinite alternate}
-.sp-blob.p{background:#C2465A;left:-30vmax;top:-25vmax}.sp-blob.d{background:#D29A2E;right:-35vmax;top:-30vmax;animation-delay:-2s}
-.sp-blob.i{background:#2E9A90;left:-35vmax;bottom:-35vmax;animation-delay:-4s}.sp-blob.t{background:#5F64C2;right:-30vmax;bottom:-30vmax;animation-delay:-6s}
-.sp-grain{position:absolute;inset:-50%;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");animation:sp-grain .9s steps(4) infinite}
-.sp-skip{position:absolute;top:max(16px,env(safe-area-inset-top));inset-inline-end:16px;z-index:2;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#C9D1DD;border-radius:999px;padding:0 16px;min-height:40px;font:600 13px Inter,"IBM Plex Sans Arabic",sans-serif;cursor:pointer}
-.sp-stage{position:relative;width:min(92vw,520px);display:grid;justify-items:center}
-.sp-plot{position:relative;width:100vw;max-width:640px;height:auto;overflow:visible;margin-bottom:6px}
-.sp-axis{stroke:rgba(255,255,255,.16);stroke-width:1;stroke-dasharray:3 5}
-.sp-line{fill:none;stroke:url(#spg);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:700;stroke-dashoffset:700;filter:drop-shadow(0 0 6px rgba(120,220,210,.8));animation:sp-draw 1.25s cubic-bezier(.55,.05,.35,1) .15s forwards,sp-dim .8s ease 1.6s forwards}
-.sp-ci line{stroke-width:4;stroke-linecap:round;opacity:0;animation:sp-tick .35s ease forwards}
-.sp-ci rect{opacity:0;animation:sp-tick .35s ease forwards}
-.sp-dia{fill:#fff;opacity:0;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 10px #fff);animation:sp-pop .45s cubic-bezier(.3,1.7,.5,1) 1.25s forwards,sp-dim .8s ease 1.9s forwards}
-.sp-head{fill:#fff;filter:drop-shadow(0 0 8px #9ff);offset-path:path("M0 40 H700");animation:sp-head 1.25s cubic-bezier(.55,.05,.35,1) .15s forwards;opacity:0}
-.sp-mark{position:relative;width:min(56vw,250px);height:auto;overflow:visible}
-.sp-rot{transform-origin:110px 110px;animation:sp-spin 1.5s cubic-bezier(.16,.84,.24,1) .55s both}
-.sp-c{mix-blend-mode:screen;opacity:.92;animation:sp-in 1.5s cubic-bezier(.16,.84,.24,1) .55s both}
-.sp-c.a{--x:-90px;--y:-90px}.sp-c.b{--x:90px;--y:-90px}.sp-c.c{--x:-90px;--y:90px}.sp-c.d{--x:90px;--y:90px}
-.sp-bloom{filter:blur(18px);opacity:0;animation:sp-bloom 1.6s ease-out 1.6s both}.sp-bloom circle{mix-blend-mode:screen}
-.sp-ring{fill:none;stroke:#fff;stroke-width:2;opacity:0;transform-origin:110px 110px;animation:sp-ring 1s ease-out 1.75s forwards}
-.sp-core{fill:#070B14;stroke:#fff;stroke-width:2.5;transform-origin:110px 110px;animation:sp-pop .5s cubic-bezier(.3,1.6,.5,1) 1.7s both}
-.sp-r2{font:800 22px Inter,system-ui,sans-serif;fill:#fff;transform-origin:110px 112px;animation:sp-stamp .5s cubic-bezier(.3,1.7,.5,1) 1.85s both}
-.sp-word{position:relative;margin-top:14px;font:800 clamp(22px,6.4vw,34px)/1 Inter,sans-serif;letter-spacing:.34em;padding-inline-start:.34em;white-space:nowrap;direction:ltr;overflow:hidden}
-.sp-word i{display:inline-block;font-style:normal;opacity:0;filter:blur(8px);transform:translateY(14px);animation:sp-letter .55s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(1.9s + var(--n) * 55ms)}
-.sp-word i.two{color:#FF8A5B;text-shadow:0 0 18px rgba(255,138,91,.8)}
-.sp-word::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:sp-sweep 1s ease 2.6s forwards;mix-blend-mode:overlay}
-.sp-ar{margin-top:12px;font:700 clamp(18px,4.6vw,22px)/1.3 "IBM Plex Sans Arabic",sans-serif;color:#DDE3EC;opacity:0;animation:sp-rise .6s ease 2.45s forwards}
-.sp-sub{margin-top:8px;font:600 11px Inter,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#5CC2B8;opacity:0;animation:sp-rise .6s ease 2.6s forwards}
-.sp-foot{position:absolute;bottom:max(26px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:600 10.5px Inter,sans-serif;letter-spacing:.34em;color:#6B7485;opacity:0;animation:sp-rise .6s ease 2.7s forwards}
-@keyframes sp-drift{to{transform:translate(6vmax,4vmax) scale(1.1)}}
-@keyframes sp-grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
-@keyframes sp-draw{to{stroke-dashoffset:0}}
-@keyframes sp-dim{to{opacity:.35}}
-@keyframes sp-head{0%{offset-distance:0%;opacity:1}95%{opacity:1}100%{offset-distance:100%;opacity:0}}
-@keyframes sp-tick{to{opacity:1}}
-@keyframes sp-spin{from{transform:rotate(-200deg) scale(.5)}to{transform:none}}
-@keyframes sp-in{0%{transform:translate(var(--x),var(--y)) scale(.25);opacity:0}35%{opacity:.95}100%{transform:none;opacity:.92}}
-@keyframes sp-bloom{0%{opacity:0}30%{opacity:.9}100%{opacity:.4}}
-@keyframes sp-ring{0%{transform:scale(.4);opacity:.9}100%{transform:scale(3);opacity:0}}
-@keyframes sp-pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
-@keyframes sp-stamp{from{transform:scale(2.6) rotate(-24deg);opacity:0}to{transform:rotate(-8deg);opacity:1}}
+/* intro — a study in three seconds: a crowd of people (particles) appears, is sorted through the four lenses into one design,
+   Reviewer 2 stamps it, and the design flies up to become the logo in the header. Canvas, no library. */
+#splash{position:fixed;inset:0;z-index:100;overflow:hidden;color:#ECEFF4;font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif}
+#splash .sp-bg{position:absolute;inset:0;background:radial-gradient(110% 80% at 50% 38%,#141B30 0%,#070A12 72%);transition:opacity .7s ease}
+#splash.out .sp-bg,#splash.out .sp-ui{opacity:0}
+#splash canvas{position:absolute;inset:0;width:100%;height:100%}
+.sp-ui{position:absolute;inset:0;pointer-events:none;transition:opacity .5s ease}
+.sp-skip{position:absolute;top:max(16px,env(safe-area-inset-top));inset-inline-end:16px;pointer-events:auto;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#C9D1DD;border-radius:999px;padding:0 16px;min-height:40px;font:600 13px Inter,"IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+.sp-cap{position:absolute;left:0;right:0;text-align:center;font:500 16px "IBM Plex Sans Arabic",Inter,sans-serif;color:#9AA3B2;letter-spacing:.01em}
+.sp-cap span{position:absolute;left:0;right:0;opacity:0;transform:translateY(6px);transition:opacity .45s ease,transform .45s ease}
+.sp-cap span.on{opacity:1;transform:none}
+.sp-seal{position:absolute;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:#070A12;border:2.5px solid #fff;display:grid;place-items:center;font:800 21px Inter,sans-serif;color:#fff;opacity:0;transform:scale(2.6) rotate(-26deg);box-shadow:0 0 0 0 rgba(255,255,255,.5)}
+.sp-seal.on{animation:sp-stamp .42s cubic-bezier(.3,1.7,.5,1) forwards,sp-halo 1.2s ease-out .3s}
+.sp-word{position:absolute;left:0;right:0;text-align:center;direction:ltr;font:800 clamp(24px,7vw,36px)/1 Inter,sans-serif;letter-spacing:.34em;padding-left:.34em;white-space:nowrap}
+.sp-word i{display:inline-block;font-style:normal;opacity:0;filter:blur(8px);transform:translateY(14px)}
+.sp-word.on i{animation:sp-letter .55s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--n) * 50ms)}
+.sp-word i.two{color:#FF8A5B;text-shadow:0 0 18px rgba(255,138,91,.85)}
+.sp-ar{position:absolute;left:0;right:0;text-align:center;font:700 clamp(18px,4.8vw,22px)/1.3 "IBM Plex Sans Arabic",sans-serif;color:#DDE3EC;opacity:0;transition:opacity .6s ease,transform .6s ease;transform:translateY(8px)}
+.sp-ar.on{opacity:1;transform:none}
+.sp-ar small{display:block;margin-top:6px;font:600 11px Inter,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#5CC2B8}
+@keyframes sp-stamp{to{opacity:1;transform:rotate(-8deg)}}
+@keyframes sp-halo{from{box-shadow:0 0 0 0 rgba(255,255,255,.55)}to{box-shadow:0 0 0 46px rgba(255,255,255,0)}}
 @keyframes sp-letter{to{opacity:1;filter:none;transform:none}}
-@keyframes sp-sweep{to{transform:translateX(120%)}}
-@keyframes sp-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#splash.shake{animation:sp-shake .32s cubic-bezier(.36,.07,.19,.97)}
+@keyframes sp-shake{20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,1px)}80%{transform:translate(1px,-1px)}}
 @media (prefers-reduced-motion:reduce){#splash{display:none}}
 </style>
-<div id="splash" role="img" aria-label="Reviewer 2 · المراجِع الثاني">
-  <div class="sp-blob p"></div><div class="sp-blob d"></div><div class="sp-blob i"></div><div class="sp-blob t"></div><div class="sp-grain"></div>
-  <button class="sp-skip" type="button" id="sp-skip">Skip ›</button>
-  <div class="sp-stage">
-    <svg class="sp-plot" viewBox="0 0 700 80" aria-hidden="true">
-      <defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="700" y2="0"><stop offset="0" stop-color="#5CC2B8" stop-opacity="0"/><stop offset=".2" stop-color="#5CC2B8"/><stop offset=".65" stop-color="#9EA2E8"/><stop offset="1" stop-color="#FF8A5B"/></linearGradient></defs>
-      <line class="sp-axis" x1="350" y1="6" x2="350" y2="74"/>
-      <path class="sp-line" d="M0 40 H700"/>
-      <g class="sp-ci">
-        <line x1="70" x2="170" y1="40" y2="40" stroke="#5CC2B8" style="animation-delay:.3s"/><rect x="112" y="32" width="16" height="16" fill="#5CC2B8" style="animation-delay:.3s"/>
-        <line x1="200" x2="300" y1="40" y2="40" stroke="#E0727F" style="animation-delay:.5s"/><rect x="240" y="32" width="16" height="16" fill="#E0727F" style="animation-delay:.5s"/>
-        <line x1="380" x2="490" y1="40" y2="40" stroke="#E3B455" style="animation-delay:.75s"/><rect x="428" y="32" width="16" height="16" fill="#E3B455" style="animation-delay:.75s"/>
-        <line x1="510" x2="580" y1="40" y2="40" stroke="#9EA2E8" style="animation-delay:.95s"/><rect x="537" y="32" width="16" height="16" fill="#9EA2E8" style="animation-delay:.95s"/>
-      </g>
-      <path class="sp-dia" d="M600 40 l24 -15 l24 15 l-24 15 z"/>
-      <circle class="sp-head" r="5"/>
-    </svg>
-    <svg class="sp-mark" viewBox="0 0 220 220" aria-hidden="true">
-      <g class="sp-bloom"><circle cx="82" cy="82" r="62" fill="#E0727F"/><circle cx="138" cy="82" r="62" fill="#E3B455"/><circle cx="82" cy="138" r="62" fill="#5CC2B8"/><circle cx="138" cy="138" r="62" fill="#9EA2E8"/></g>
-      <g class="sp-rot"><circle class="sp-c a" cx="82" cy="82" r="62" fill="#C2465A"/><circle class="sp-c b" cx="138" cy="82" r="62" fill="#D29A2E"/><circle class="sp-c c" cx="82" cy="138" r="62" fill="#2E9A90"/><circle class="sp-c d" cx="138" cy="138" r="62" fill="#5F64C2"/></g>
-      <circle class="sp-ring" cx="110" cy="110" r="30"/><circle class="sp-core" cx="110" cy="110" r="28"/>
-      <text class="sp-r2" x="110" y="118" text-anchor="middle">R2</text>
-    </svg>
-    <div class="sp-word" aria-hidden="true"><i style="--n:0">R</i><i style="--n:1">E</i><i style="--n:2">V</i><i style="--n:3">I</i><i style="--n:4">E</i><i style="--n:5">W</i><i style="--n:6">E</i><i style="--n:7">R</i><i style="--n:8">&nbsp;</i><i class="two" style="--n:9">2</i></div>
-    <div class="sp-ar">المراجِع الثاني</div>
-    <div class="sp-sub">Research design compass</div>
+<div id="splash" aria-hidden="true">
+  <div class="sp-bg"></div><canvas id="sp-cv"></canvas>
+  <div class="sp-ui">
+    <button class="sp-skip" type="button" id="sp-skip">Skip ›</button>
+    <div class="sp-cap" id="sp-cap"><span></span><span></span><span></span></div>
+    <div class="sp-seal" id="sp-seal">R2</div>
+    <div class="sp-word" id="sp-word"><i style="--n:0">R</i><i style="--n:1">E</i><i style="--n:2">V</i><i style="--n:3">I</i><i style="--n:4">E</i><i style="--n:5">W</i><i style="--n:6">E</i><i style="--n:7">R</i><i style="--n:8">&nbsp;</i><i class="two" style="--n:9">2</i></div>
+    <div class="sp-ar" id="sp-ar">المراجِع الثاني<small>Research design compass</small></div>
   </div>
-  <div class="sp-foot">FREE · BILINGUAL · SOURCED</div>
 </div>
-<script>(function(){var sp=document.getElementById('splash'),seen=false;try{seen=sessionStorage.getItem('r2.intro')==='1';sessionStorage.setItem('r2.intro','1')}catch(e){}
+<script>(function(){
+var sp=document.getElementById('splash'),seen=false;try{seen=sessionStorage.getItem('r2.intro')==='1';sessionStorage.setItem('r2.intro','1')}catch(e){}
 if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches){sp.remove();return}
-try{if((JSON.parse(localStorage.getItem('r2.lang'))||'ar')==='ar')document.getElementById('sp-skip').textContent='تخطَّ ‹'}catch(e){document.getElementById('sp-skip').textContent='تخطَّ ‹'}
-var go=function(){if(!sp.isConnected)return;sp.classList.add('gone');setTimeout(function(){sp.remove()},600)};setTimeout(go,3700);sp.addEventListener('click',go)})();</script>
+var ar=true;try{ar=(JSON.parse(localStorage.getItem('r2.lang'))||'ar')==='ar'}catch(e){}
+var CAP=ar?['كل دراسة تبدأ بأشخاص','تُفرَز عبر أربع عدسات إلى تصميم واحد','ثم يقرؤها المراجِع الثاني']:['Every study starts with people','sorted through four lenses into one design','then Reviewer 2 reads it'];
+var caps=document.querySelectorAll('#sp-cap span');CAP.forEach(function(c,i){caps[i].textContent=c});
+document.getElementById('sp-skip').textContent=ar?'تخطَّ ‹':'Skip ›';
+var cv=document.getElementById('sp-cv'),cx=cv.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1),W,H,S,CX,CY;
+function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);S=Math.min(W*.66,300)/220;CX=W/2;CY=H*.40;
+  var cap=document.getElementById('sp-cap');cap.style.top=(CY+125*S+54)+'px';
+  document.getElementById('sp-word').style.top=(CY+125*S+30)+'px';document.getElementById('sp-ar').style.top=(CY+125*S+78)+'px';
+  var se=document.getElementById('sp-seal');se.style.left=CX+'px';se.style.top=CY+'px';se.style.transform+='';}
+size();addEventListener('resize',size);
+var COL=['#E0727F','#E3B455','#5CC2B8','#9EA2E8'],C=[[82,82],[138,82],[82,138],[138,138]];
+function sprite(c,r){var o=document.createElement('canvas'),z=r*4;o.width=o.height=z;var g=o.getContext('2d'),gr=g.createRadialGradient(z/2,z/2,0,z/2,z/2,z/2);gr.addColorStop(0,'#fff');gr.addColorStop(.18,c);gr.addColorStop(.5,c.replace(')',',.35)').replace('#','#'));gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,z,z);return o}
+function hexA(h,a){var n=parseInt(h.slice(1),16);return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+a+')'}
+function spr(h){var o=document.createElement('canvas'),z=24;o.width=o.height=z;var g=o.getContext('2d'),gr=g.createRadialGradient(12,12,0,12,12,12);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.22,hexA(h,.9));gr.addColorStop(.55,hexA(h,.25));gr.addColorStop(1,hexA(h,0));g.fillStyle=gr;g.fillRect(0,0,z,z);return o}
+var SPR=COL.map(spr),WHITE=spr('#C9D1DD');
+var N=Math.round(Math.min(1100,Math.max(600,W*H/420))),P=[];
+for(var i=0;i<N;i++){var k=i%4,a=Math.random()*Math.PI*2,rim=Math.random()<.45,r=rim?58+Math.random()*5:Math.sqrt(Math.random())*54;
+  P.push({x:Math.random()*W,y:Math.random()*H*.92,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,k:k,tx:C[k][0]+Math.cos(a)*r,ty:C[k][1]+Math.sin(a)*r,rim:rim,d:Math.random()*.28,sw:(Math.random()-.5)*1.6,s:.55+Math.random()*.7,ph:Math.random()*6.28});}
+var t0=performance.now(),stamped=false,ended=false,fly=null;
+function ease(p){return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2}
+function at(ms,fn){setTimeout(fn,ms)}
+at(150,function(){caps[0].classList.add('on')});
+at(850,function(){caps[0].classList.remove('on')});at(1150,function(){caps[1].classList.add('on')});
+at(1850,function(){caps[1].classList.remove('on')});at(2050,function(){caps[2].classList.add('on');stamped=performance.now();document.getElementById('sp-seal').classList.add('on');sp.classList.add('shake');});
+at(2550,function(){caps[2].classList.remove('on');document.getElementById('sp-word').classList.add('on')});
+at(3000,function(){document.getElementById('sp-ar').classList.add('on')});
+function finish(){if(ended)return;ended=true;var m=document.querySelector('.brand svg'),r=m&&m.getBoundingClientRect();
+  fly={t:performance.now(),x:r?r.left+r.width/2:CX,y:r?r.top+r.height/2:24,s:r?r.width/220:.15};sp.classList.add('out');
+  setTimeout(function(){sp.remove()},800)}
+at(4100,finish);sp.addEventListener('click',finish);
+function frame(now){if(!sp.isConnected)return;var t=(now-t0)/1000;cx.clearRect(0,0,W,H);cx.globalCompositeOperation='lighter';
+  var rot=t>1.9?(t-1.9)*.35:0,cr=Math.cos(rot),sr=Math.sin(rot),sc=S,ox=CX,oy=CY,fp=0;
+  if(fly){fp=ease(Math.min(1,(now-fly.t)/700));sc=S+(fly.s-S)*fp;ox=CX+(fly.x-CX)*fp;oy=CY+(fly.y-CY)*fp}
+  var shock=stamped?(now-stamped)/1000:-1;
+  for(var i=0;i<N;i++){var q=P[i],x,y,a=1;
+    var p=Math.max(0,Math.min(1,(t-1-q.d)/.85)),e=ease(p);
+    var tx=(q.tx-110)*cr-(q.ty-110)*sr,ty=(q.tx-110)*sr+(q.ty-110)*cr;
+    var gx=ox+tx*sc,gy=oy+ty*sc;
+    if(p<=0){q.x+=q.vx+Math.sin(t*1.3+q.ph)*.15;q.y+=q.vy+Math.cos(t*1.1+q.ph)*.15;x=q.x;y=q.y;a=Math.min(1,t/.5)*.7}
+    else{var dx=gx-q.x,dy=gy-q.y,sw=Math.sin(Math.PI*e)*q.sw;x=q.x+dx*e-dy*sw*.25;y=q.y+dy*e+dx*sw*.25;
+      x+=Math.sin(t*2+q.ph)*.6*(1-fp);y+=Math.cos(t*1.7+q.ph)*.6*(1-fp);
+      if(shock>=0&&shock<1.2){var rx=x-ox,ry=y-oy,dd=Math.sqrt(rx*rx+ry*ry)||1,front=shock*420,w=Math.exp(-Math.pow((dd-front)/38,2));x+=rx/dd*w*14;y+=ry/dd*w*14}}
+    var img=p>.15?SPR[q.k]:WHITE,z=(p>.15?(q.rim?8:6.5):8)*q.s*(fly?Math.max(.35,1-fp*.7):1);
+    cx.globalAlpha=a*(p>.15?(q.rim?.95:.42):1)*(fly?1-fp*.6:1);cx.drawImage(img,x-z,y-z,z*2,z*2)}
+  if(stamped){var f=(now-stamped)/1000;if(f<.6){cx.globalAlpha=(1-f/.6)*.55;var g=cx.createRadialGradient(ox,oy,0,ox,oy,160*S);g.addColorStop(0,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}}
+  cx.globalAlpha=1;cx.globalCompositeOperation='source-over';requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+})();</script>
 
 <style>
 header{position:relative;z-index:5}
