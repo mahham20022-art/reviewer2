@@ -100,10 +100,20 @@ const fourDots = () => `<div class="lens4">${ORDER.map(k => { const l = F.LENS[k
 function home(){
   const has = s.result || s.trail.length;
   return `<section class="home">
-    <div class="pulse" aria-hidden="true"><svg viewBox="0 0 220 220"><g class="pr">
-      <circle class="pc a" cx="82" cy="82" r="62" style="fill:var(--k-p)"/><circle class="pc b" cx="138" cy="82" r="62" style="fill:var(--k-d)"/>
-      <circle class="pc c" cx="82" cy="138" r="62" style="fill:var(--k-i)"/><circle class="pc d" cx="138" cy="138" r="62" style="fill:var(--k-t)"/></g>
-      <circle class="pk" cx="110" cy="110" r="27"/><text x="110" y="117" text-anchor="middle" class="pt">R2</text></svg></div>
+    <div class="hero">
+      <div class="tile" aria-hidden="true"><svg viewBox="0 0 220 220"><g class="pr">
+        <circle class="pc a" cx="82" cy="82" r="62" fill="#C2465A"/><circle class="pc b" cx="138" cy="82" r="62" fill="#D29A2E"/>
+        <circle class="pc c" cx="82" cy="138" r="62" fill="#2E9A90"/><circle class="pc d" cx="138" cy="138" r="62" fill="#5F64C2"/></g>
+        <circle cx="110" cy="110" r="27" fill="#0E1424" stroke="#fff" stroke-width="3"/><text x="110" y="118" text-anchor="middle" class="pt">R2</text></svg></div>
+      <p class="wm" dir="ltr">Reviewer<b>2</b></p>
+      <p class="wm-ar">المراجِع الثاني <span>·</span> <small>${lang==='ar'?'بوصلة تصميم البحث':'Research design compass'}</small></p>
+      <svg class="trace" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 H600" class="tl"/>
+        <g class="tci"><path d="M110 20 H190" style="stroke:var(--k-i)"/><rect x="144" y="15" width="10" height="10" style="fill:var(--k-i)"/>
+        <path d="M230 20 H310" style="stroke:var(--k-p)"/><rect x="265" y="15" width="10" height="10" style="fill:var(--k-p)"/>
+        <path d="M350 20 H440" style="stroke:var(--k-d)"/><rect x="390" y="15" width="10" height="10" style="fill:var(--k-d)"/>
+        <path d="M470 20 H530" style="stroke:var(--k-t)"/><rect x="495" y="15" width="10" height="10" style="fill:var(--k-t)"/></g>
+        <path d="M552 20 l14 -9 l14 9 l-14 9 z" class="td"/></svg>
+    </div>
     <h1 tabindex="-1">${t('h1')}</h1><p class="sub">${t('sub')}</p>
     ${has ? `<button class="resume" data-b="resume"><span><small>${t('resumeL')}</small><b>${s.result ? esc(L(D[s.result].n)) : esc(s.idea || L(F.S[s.at]?.q))}</b></span><em>${t('resume')} ${fwd()}</em></button>` : ''}
     <div class="ideabox">
