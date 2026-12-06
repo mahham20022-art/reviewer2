@@ -19,7 +19,7 @@ const LEARN = {
   intervention: W('The golden question: who decided the exposure? If life, the patient or the clinician decided, the study is observational. If you decided, it is experimental; drawing lots (randomisation) balances known and unknown confounders, but does not replace concealment, blinding or complete follow-up.',
                   'السؤال الذهبي: من قرّر التعرّض؟ إن قرّرته الحياة أو المريض أو الطبيب فالدراسة رصدية. وإن قرّرته أنت فهي تجريبية؛ والقرعة توازن العوامل المعروفة والمجهولة، لكنها لا تعوّض إخفاء التخصيص والتعمية والمتابعة الكاملة.'),
   time: W('One measurement is a snapshot: it cannot show which came first. Repeated measurement follows people over time. Prospective and retrospective are the direction of data collection, not designs of their own.',
-          'القياس الواحد لقطة: لا يبيّن أيهما سبق. والقياس المتكرر يتابع الناس عبر الزمن. أما «استباقي» و«استرجاعي» فاتجاه جمع البيانات، لا تصميماً مستقلاً.'),
+          'القياس الواحد لقطة: لا يبيّن أيهما سبق. والقياس المتكرر يتابع الناس عبر الزمن. أما «استقبالي» و«استرجاعي» فاتجاه جمع البيانات، لا تصميماً مستقلاً.'),
 };
 
 /* steps: lens, question, options (next step or design) */
@@ -41,6 +41,7 @@ const S = {
   {t:W('A few patients with the same thing','عدة مرضى بالأمر نفسه'), d:'case-series'},
   {t:W('How common it is right now','مدى شيوعه الآن'), d:'prevalence'},
   {t:W('What people know or do, by questionnaire','ما يعرفه الناس أو يفعلونه، باستبانة'), d:'survey'},
+  {t:W('How many new cases appear over time','كم حالة جديدة تظهر مع الزمن'), x:W('New strokes per 1,000 people per year','عدد السكتات الجديدة لكل 1000 شخص في السنة'), d:'cohort-pro'},
   {t:W('Everyone with it, collected over time','كل المصابين به، يُجمعون عبر الزمن'), d:'registry'}]},
  D3:{lens:'data', q:W('What kind of understanding?','أي نوع من الفهم؟'), o:[
   {t:W('A clear account of experiences and views','وصفاً واضحاً للتجارب والآراء'), d:'qual-desc'},
@@ -57,10 +58,12 @@ const S = {
  I2:{lens:'intervention', q:W('Will you decide who gets it?','هل ستقرّر أنت من يحصل عليه؟'), o:[
   {t:W('Yes, I will assign it','نعم، سأوزّعه بنفسي'), next:'I3'},
   {t:W('No, it changed for everyone on a known date','لا، تغيّر للجميع في تاريخ معروف'), next:'T4'},
+  {t:W('No, patients or doctors will choose, and I will follow them from now','لا، سيختار المرضى أو الأطباء، وسأتابعهم من الآن'), d:'cohort-pro'},
   {t:W('No, it already happened and is in the records','لا، حدث بالفعل وهو في السجلات'), next:'T5'}]},
- I3:{lens:'intervention', q:W('Will you assign it by drawing lots?','هل ستوزّعه بالقرعة؟'), h:W('Drawing lots (randomisation) is the only way to balance what you did not measure.','القرعة (التعشية) هي الطريقة الوحيدة لموازنة ما لم تقِسه.'), o:[
+ I3:{lens:'intervention', q:W('Will you assign it by drawing lots?','هل ستوزّعه بالقرعة؟'), h:W('Drawing lots (randomisation) is the only way to balance what you did not measure.','القرعة (التوزيع العشوائي) هي الطريقة الوحيدة لموازنة ما لم تقِسه.'), o:[
   {t:W('Yes, by chance','نعم، بالقرعة'), next:'I4'},
-  {t:W('No, some places get it and others do not','لا، بعض الأماكن تحصل عليه وغيرها لا'), d:'cba'},
+  {t:W('No, I choose who gets it (alternating, by clinician or by site)','لا، أنا أختار من يحصل عليه (بالتناوب، أو حسب الطبيب أو الموقع)'), d:'nrct'},
+  {t:W('No, some places get it and others do not, measured before and after','لا، بعض الأماكن تحصل عليه وغيرها لا، مع قياس قبل وبعد'), d:'cba'},
   {t:W('No, one group before and after','لا، مجموعة واحدة قبل وبعد'), d:'before-after'}]},
  I4:{lens:'intervention', q:W('Which is closest to your trial?','أيها أقرب إلى تجربتك؟'), o:[
   {t:W('People split into two groups','الناس يُقسمون إلى مجموعتين'), d:'rct'},
@@ -73,9 +76,10 @@ const S = {
   {t:W('From the outcome, then look back','من النتيجة، ثم أنظر إلى الوراء'), x:W('People who arrived unwell, and people who did not','من وصلوا متعبين، ومن لم يصلوا كذلك'), next:'T3'},
   {t:W('Both at once, in one snapshot','الاثنان معاً، في لقطة واحدة'), x:W('Ask today how they came and how they feel','نسأل اليوم كيف جاؤوا وكيف حالهم'), d:'cross-analytic'},
   {t:W('Only group averages','متوسطات المجموعات فقط'), x:W('Cities with more taxis and their arrival rates','مدن فيها تاكسيات أكثر ومعدلات وصولها'), d:'ecological'},
-  {t:W('A short trigger right before a sudden event','محفّز قصير قبيل حدث مفاجئ'), x:W('A bumpy ride in the hour before a faint','رحلة وعرة في الساعة السابقة لإغماء'), next:'T8'}]},
+  {t:W('A dated exposure, then a defined risk window (hours to weeks)','تعرّض مؤرّخ، تليه فترة خطر محددة (ساعات إلى أسابيع)'), x:W('A bumpy ride in the hour before a faint; a fever in the days after a vaccine','رحلة وعرة في الساعة السابقة لإغماء؛ حمّى في الأيام التي تلي لقاحاً'), next:'T8'}]},
  T2:{lens:'time', q:W('Is the follow-up already in records?','هل المتابعة موجودة في سجلات سابقة؟'), o:[
-  {t:W('Yes, I will read past records','نعم، سأقرأ سجلات سابقة'), d:'cohort-retro'},
+  {t:W('Yes: I will compare exposed and unexposed in past records','نعم: سأقارن المتعرّضين بغيرهم في سجلات سابقة'), d:'cohort-retro'},
+  {t:W('Yes, and the exposure is a treatment whose effect I want','نعم، والتعرّض علاج أريد معرفة أثره'), x:W('Emulate the trial you would have run, from the records','حاكِ التجربة التي كنت ستجريها، من السجلات'), d:'tte'},
   {t:W('No, I will follow people from today','لا، سأتابع الناس من اليوم'), d:'cohort-pro'}]},
  T3:{lens:'time', q:W('Are your cases inside a cohort with stored data?','هل حالاتك داخل أتراب بياناتها محفوظة؟'), o:[
   {t:W('Yes','نعم'), d:'nested-cc'},
@@ -97,8 +101,8 @@ const S = {
   {t:W('Build a score from several factors','بناء مقياس من عدة عوامل'), d:'pm-dev'},
   {t:W('Test an existing score in my patients','اختبار مقياس قائم على مرضاي'), d:'pm-val'}]},
  T8:{lens:'time', q:W('What anchors the comparison?','ما الذي ترتكز عليه المقارنة؟'), o:[
-  {t:W('Each case’s hour before, against their own earlier hours','ساعة ما قبل الحدث لكل حالة، مقابل ساعاتها السابقة'), d:'case-crossover'},
-  {t:W('A dated exposure (vaccine, drug start)','تعرّض مؤرّخ (لقاح، بدء دواء)'), d:'sccs'}]},
+  {t:W('A brief trigger: each case’s period just before the event, against their own earlier periods','محفّز قصير: الفترة التي سبقت الحدث لكل حالة، مقابل فتراتها السابقة'), d:'case-crossover'},
+  {t:W('A dated exposure (vaccine, drug start) with a risk window of days to weeks, within each case','تعرّض مؤرّخ (لقاح، بدء دواء) مع فترة خطر من أيام إلى أسابيع، داخل كل حالة'), d:'sccs'}]},
  R1:{lens:'data', q:W('What do you want from the studies?','ماذا تريد من الدراسات؟'), o:[
   {t:W('Answer one focused question, pooling if possible','الإجابة عن سؤال محدد، مع التجميع إن أمكن'), d:'sr-ma'},
   {t:W('Map what exists and where the gaps are','رسم خريطة لما هو موجود وأين الفجوات'), d:'scoping'}]},
@@ -107,27 +111,27 @@ const S = {
 /* "one study, four labels" */
 const Q='quan', L='qual', M='mixed';
 const FOUR = {
- 'cohort-pro':[Q,'obs','long','pro'],'cohort-retro':[Q,'obs','long','retro'],'case-control':[Q,'obs','long','retro'],'nested-cc':[Q,'obs','long','retro'],
- 'case-crossover':[Q,'obs','long','retro'],'sccs':[Q,'obs','long','retro'],'cross-analytic':[Q,'obs','cross',null],'ecological':[Q,'obs','cross',null],
+ 'cohort-pro':[Q,'obs','long','pro'],'cohort-retro':[Q,'obs','long','retro'],'case-control':[Q,'obs','cross',null],'nested-cc':[Q,'obs','cross',null],
+ 'case-crossover':[Q,'obs','long',null],'sccs':[Q,'obs','long',null],'cross-analytic':[Q,'obs','cross',null],'ecological':[Q,'obs','cross',null],
  'rct':[Q,'exp','long','pro'],'cluster-rct':[Q,'exp','long','pro'],'crossover-rct':[Q,'exp','long','pro'],'ni-rct':[Q,'exp','long','pro'],'pragmatic-rct':[Q,'exp','long','pro'],
- 'its':[Q,'quasi','long','retro'],'cba':[Q,'quasi','long',null],'before-after':[Q,'quasi','long',null],'tte':[Q,'obs','long','retro'],
- 'dta':[Q,'obs','cross','pro'],'dx-cc':[Q,'obs','cross',null],'test-rct':[Q,'exp','long','pro'],
+ 'its':[Q,'quasi','long','retro'],'cba':[Q,'quasi','long',null],'nrct':[Q,'quasi','long','pro'],'before-after':[Q,'quasi','long',null],'tte':[Q,'obs','long','retro'],
+ 'dta':[Q,'obs','cross',null],'dx-cc':[Q,'obs','cross',null],'test-rct':[Q,'exp','long','pro'],
  'inception':[Q,'obs','long','pro'],'prog-factor':[Q,'obs','long',null],'pm-dev':[Q,'obs','long',null],'pm-val':[Q,'obs','long',null],
- 'case-report':[Q,'obs','cross','retro'],'case-series':[Q,'obs','cross','retro'],'prevalence':[Q,'obs','cross',null],'survey':[Q,'obs','cross',null],'registry':[Q,'obs','long','pro'],
+ 'case-report':[Q,'obs','cross',null],'case-series':[Q,'obs','cross',null],'prevalence':[Q,'obs','cross',null],'survey':[Q,'obs','cross',null],'registry':[Q,'obs','long','pro'],
  'qual-desc':[L,'obs','cross',null],'phenom':[L,'obs','cross',null],'grounded':[L,'obs','cross',null],'ethno':[L,'obs','long',null],
  'sr-ma':[Q,'syn','cross','retro'],'scoping':[M,'syn','cross','retro'],'mm-conv':[M,'obs','cross',null],'mm-expl':[M,'obs','long',null],'mm-explor':[M,'obs','long',null],
 };
 const LABEL = {
  quan:W('Quantitative','كمي'), qual:W('Qualitative','نوعي'), mixed:W('Mixed','مختلط'),
- obs:W('Observational','رصدي'), exp:W('Experimental','تجريبي'), quasi:W('Experimental, not randomised','تجريبي غير معشّى'), syn:W('Evidence synthesis','تركيب أدلة'),
- cross:W('One measurement','قياس واحد'), long:W('Repeated over time','قياس متكرر'), pro:W('Prospective','استباقي'), retro:W('Retrospective','استرجاعي'),
+ obs:W('Observational','رصدي'), exp:W('Experimental','تجريبي'), quasi:W('Quasi-experimental (no randomisation)','شبه تجريبي (دون توزيع عشوائي)'), syn:W('Evidence synthesis','تركيب أدلة'),
+ cross:W('One measurement','قياس واحد'), long:W('Repeated over time','قياس متكرر'), pro:W('Prospective','استقبالي'), retro:W('Retrospective','استرجاعي'),
  explore:W('Exploratory','استكشافي'), describe:W('Descriptive','وصفي'), explain:W('Explanatory','تفسيري'), evaluate:W('Evaluative','تقييمي'), test:W('Diagnostic','تشخيصي'), predict:W('Prognostic','مآلي'), review:W('Synthesis','تجميعي'),
 };
 
 /* what you will report */
 const MEAS = {
- 'cohort-pro':W('Incidence, relative risk or hazard ratio, with 95% CI','معدل الحدوث، الخطر النسبي أو نسبة الخطر، مع فاصل ثقة 95%'),
- 'cohort-retro':W('Incidence, relative risk or hazard ratio, with 95% CI','معدل الحدوث، الخطر النسبي أو نسبة الخطر، مع فاصل ثقة 95%'),
+ 'cohort-pro':W('Incidence, relative risk or hazard ratio, with 95% CI','معدل الحدوث، الخطر النسبي أو نسبة الخطورة الآنية، مع فاصل ثقة 95%'),
+ 'cohort-retro':W('Incidence, relative risk or hazard ratio, with 95% CI','معدل الحدوث، الخطر النسبي أو نسبة الخطورة الآنية، مع فاصل ثقة 95%'),
  'case-control':W('Odds ratio with 95% CI (no incidence)','نسبة الأرجحية مع فاصل ثقة 95% (دون معدل حدوث)'),
  'nested-cc':W('Odds ratio (approximates the rate ratio) with 95% CI','نسبة الأرجحية (تقارب نسبة المعدلات) مع فاصل ثقة 95%'),
  'case-crossover':W('Odds ratio for the hazard window','نسبة الأرجحية لنافذة الخطر'), 'sccs':W('Relative incidence in the risk window','الحدوث النسبي في فترة الخطر'),
@@ -138,10 +142,11 @@ const MEAS = {
  'ni-rct':W('Difference and its CI against the pre-set margin','الفرق وفاصل ثقته مقابل الهامش المحدد مسبقاً'),
  'pragmatic-rct':W('Effect in usual care, with 95% CI','الأثر في الرعاية المعتادة، مع فاصل ثقة 95%'),
  'its':W('Change in level and slope after the date','التغيّر في المستوى والميل بعد التاريخ'), 'cba':W('Difference-in-differences','الفرق في الفروق'),
- 'before-after':W('Change from before to after (descriptive)','التغيّر من قبل إلى بعد (وصفي)'), 'tte':W('Hazard or risk ratio from the emulated trial','نسبة الخطر من التجربة المحاكاة'),
- 'dta':W('Sensitivity, specificity and likelihood ratios with 95% CI','الحساسية والنوعية ونسب الأرجحية مع فاصل ثقة 95%'),
+ 'nrct':W('Adjusted difference between groups, with 95% CI','الفرق المعدّل بين المجموعتين، مع فاصل ثقة 95%'),
+ 'before-after':W('Change from before to after (descriptive)','التغيّر من قبل إلى بعد (وصفي)'), 'tte':W('Hazard or risk ratio from the emulated trial','نسبة الخطورة الآنية أو الخطر النسبي من التجربة المحاكاة'),
+ 'dta':W('Sensitivity, specificity and likelihood ratios with 95% CI','الحساسية والنوعية ونسب الاحتمال مع فاصل ثقة 95%'),
  'dx-cc':W('Sensitivity and specificity (optimistic)','الحساسية والنوعية (متفائلة)'), 'test-rct':W('Difference in patient outcomes between strategies','الفرق في نتائج المرضى بين الاستراتيجيات'),
- 'inception':W('Cumulative incidence or survival over time','الحدوث التراكمي أو البقاء عبر الزمن'), 'prog-factor':W('Adjusted hazard or odds ratio for the factor','نسبة الخطر أو الأرجحية المعدّلة للعامل'),
+ 'inception':W('Cumulative incidence or survival over time','الحدوث التراكمي أو البقاء عبر الزمن'), 'prog-factor':W('Adjusted hazard or odds ratio for the factor','نسبة الخطورة الآنية أو نسبة الأرجحية المعدّلة للعامل'),
  'pm-dev':W('Discrimination (C-statistic) and calibration','التمييز (إحصائية C) والمعايرة'), 'pm-val':W('Discrimination and calibration in new patients','التمييز والمعايرة لدى المرضى الجدد'),
  'case-report':W('A detailed narrative and timeline','سرد مفصّل وتسلسل زمني'), 'case-series':W('Counts and descriptions, no comparison','أعداد وأوصاف، دون مقارنة'),
  'prevalence':W('Prevalence (%) with 95% CI','الانتشار (%) مع فاصل ثقة 95%'), 'survey':W('Proportions with 95% CI and the response rate','النسب مع فاصل ثقة 95% ومعدل الاستجابة'),
@@ -159,20 +164,62 @@ const ENEMY = {
  chance:W('Chance','الصدفة'), selection:W('Selection bias','تحيز الاختيار'), information:W('Information bias','تحيز القياس'), confounding:W('Confounding','الإرباك'),
 };
 function defences(id){
-  const D = window.MJ.D[id], b = D.b, exp = ['exp'].includes(FOUR[id][1]);
-  const out = [{k:'chance', d:W('Calculate the sample size in advance; report 95% confidence intervals.','احسب حجم العينة مسبقاً؛ واكتب فواصل الثقة 95%.')}];
-  if (FOUR[id][0] === 'qual') return [{k:'selection', d:W('Purposive sampling until saturation; describe who took part.','معاينة هادفة حتى التشبّع؛ وصف من شارك.')},
-                                      {k:'information', d:W('Record and transcribe; two coders; state your own position (reflexivity).','سجّل وفرّغ؛ مُرمِّزان؛ وصرّح بموقعك (الانعكاسية).')}];
-  out.push({k:'selection', d: id.includes('case-control') || id==='nested-cc' ? W('Choose controls from the same population that produced the cases.','اختر الشواهد من المجتمع نفسه الذي أنتج الحالات.')
-                          : b.includes('loss') ? W('Define the population clearly and keep follow-up complete.','حدّد المجتمع بوضوح وحافظ على متابعة كاملة.')
-                          : W('Define who is eligible, and how they were reached.','حدّد من المؤهَّل، وكيف وصلت إليه.')});
-  out.push({k:'information', d: b.includes('recall') ? W('Use records, not memory, where you can; same questions for everyone.','استخدم السجلات لا الذاكرة متى أمكن؛ والأسئلة نفسها للجميع.')
-                            : exp ? W('Blind the outcome assessors; use validated measures.','عمِّ مقيّمي النتيجة؛ واستخدم أدوات موثّقة.')
-                            : W('Use validated tools; measure the same way in every group.','استخدم أدوات موثّقة؛ وقِس بالطريقة نفسها في كل المجموعات.')});
-  if (FOUR[id][1] !== 'syn') out.push({k:'confounding', d: exp ? W('Randomise, conceal the allocation, analyse by intention-to-treat.','وزّع بالقرعة، وأخفِ التخصيص، وحلّل حسب نية العلاج.')
-                                    : ['case-crossover','sccs'].includes(id) ? W('Self-matching removes stable confounders; adjust for factors that change over time.','المطابقة الذاتية تزيل العوامل الثابتة؛ وعدّل للعوامل المتغيّرة مع الزمن.')
-                                    : W('Restrict, match, then adjust (stratify or regression); name the confounders in advance.','قيّد وطابق، ثم عدّل (طبقات أو انحدار)؛ وسمِّ العوامل المربكة مسبقاً.')});
-  return out;
+  const D = window.MJ.D[id], b = D.b, f = FOUR[id], exp = f[1] === 'exp';
+  const fam = f[0] === 'qual' ? 'qual' : D.line === 'syn' ? (id === 'scoping' ? 'scope' : 'syn') : D.line === 'mix' ? 'mix'
+    : ['dta','dx-cc'].includes(id) ? 'dx' : ['pm-dev','pm-val'].includes(id) ? 'pm' : ['case-report','case-series'].includes(id) ? 'case'
+    : ['its','cba','before-after'].includes(id) ? 'qe' : id === 'nrct' ? 'obs' : id === 'tte' ? 'tte' : ['prevalence','survey','registry','inception'].includes(id) ? 'desc'
+    : ['case-crossover','sccs'].includes(id) ? 'self' : exp ? 'trial' : 'obs';
+  const X = (k, en, ar) => ({k, d:W(en, ar)});
+  const NA = X('confounding','Not the question here. You are describing or predicting, not estimating a cause; do not “adjust away” predictors.','ليس هذا سؤالك. أنت تصف أو تتنبأ ولا تقدّر سبباً؛ فلا «تعدّل» لإزالة المنبئات.');
+  switch (fam){
+  case 'qual': return [X('selection','Purposive sampling until saturation; describe who took part and who did not.','معاينة هادفة حتى التشبّع؛ وصف من شارك ومن لم يشارك.'),
+                       X('information','Record and transcribe; two coders; state your own position (reflexivity).','سجّل وفرّغ؛ مُرمِّزان؛ وصرّح بموقعك (الانعكاسية).')];
+  case 'mix':  return [X('selection','Say how the sample of each strand relates to the other (same people, a subset, or different).','بيّن علاقة عيّنة كل مسار بالآخر (الأشخاص أنفسهم، أو جزء منهم، أو غيرهم).'),
+                       X('information','Validated tools for the numbers; recorded, double-coded interviews for the words.','أدوات موثّقة للأرقام؛ ومقابلات مسجّلة بترميز مزدوج للكلمات.'),
+                       X('chance','Size the quantitative strand for its main estimate; the qualitative strand to saturation.','احسب حجم المسار الكمي لتقديره الرئيسي؛ والمسار النوعي حتى التشبّع.')];
+  case 'syn':  return [X('selection','Register the protocol; search several databases and unpublished sources; check publication bias.','سجّل البروتوكول؛ وابحث في عدة قواعد ومصادر غير منشورة؛ وافحص تحيز النشر.'),
+                       X('information','Two independent reviewers; rate risk of bias with RoB 2, ROBINS-I or QUADAS-2 as fits.','مراجعان مستقلان؛ وقيّم خطر التحيز بـRoB 2 أو ROBINS-I أو QUADAS-2 حسب التصميم.'),
+                       X('confounding','Pool like with like: keep randomised and observational studies apart.','اجمع المتشابه فقط: افصل التجارب المعشّاة عن الدراسات الرصدية.'),
+                       X('chance','Report the pooled estimate with its CI, heterogeneity and GRADE certainty.','اكتب التقدير المجمّع مع فاصل ثقته، وعدم التجانس، ويقين GRADE.')];
+  case 'scope':return [X('selection','Register the protocol; search broadly, including grey literature.','سجّل البروتوكول؛ وابحث على نطاق واسع، بما فيه الأدبيات الرمادية.'),
+                       X('information','Two reviewers chart the data with a piloted form; no pooling, no certainty rating.','مراجعان يستخلصان البيانات بنموذج مجرّب؛ دون تجميع ودون تقييم يقين.')];
+  case 'case': return [X('selection','Say how the patients came to you; a series is not a sample of all patients.','اذكر كيف وصل المرضى إليك؛ فالسلسلة ليست عيّنة من كل المرضى.'),
+                       X('information','A timeline from records; state what was ruled out and how.','تسلسل زمني من السجلات؛ واذكر ما استُبعد وكيف.'),
+                       X('chance','No p-values or rates: report counts and describe.','لا قيم احتمالية ولا معدلات: اكتب الأعداد وصِف.')];
+  case 'dx':   return [X('selection','Enrol consecutive (or random) patients in whom the test would be used, across the clinical spectrum.','أدرج مرضى متتالين (أو عشوائيين) ممن سيُستخدم لهم الاختبار، عبر الطيف السريري.'),
+                       X('information','Blind readers of each test to the other; apply the same reference standard to everyone (verification bias).','عمِّ قارئ كل اختبار عن نتيجة الآخر؛ وطبّق المعيار المرجعي نفسه على الجميع (تحيز التحقق).'),
+                       X('chance','Size the study for the precision you need around sensitivity; report 95% CIs.','احسب حجم الدراسة للدقة المطلوبة حول الحساسية؛ واكتب فواصل الثقة 95%.'), NA];
+  case 'pm':   return [X('selection','A representative cohort from the setting of intended use; multiple imputation for missing data.','أتراب ممثِّلة لبيئة الاستخدام المقصود؛ وتعويض متعدد للبيانات المفقودة.'),
+                       X('information','Measure predictors as they would be in practice, blind to the outcome.','قِس المنبئات كما ستُقاس في الممارسة، دون معرفة النتيجة.'),
+                       X('chance','Calculate the sample size for model development (Riley et al.), not events per variable alone; validate internally by bootstrap.','احسب حجم العينة لتطوير النموذج (Riley وزملاؤه)، لا الأحداث لكل متغير وحدها؛ وتحقّق داخلياً بالـbootstrap.'), NA];
+  case 'desc': return [X('selection','Define the population and sample it so that it represents it; report non-response or loss to follow-up.','حدّد المجتمع واسحب منه عيّنة ممثِّلة؛ واذكر عدم الاستجابة أو الفقد في المتابعة.'),
+                       X('information','Validated tools and clear case definitions, the same for everyone.','أدوات موثّقة وتعريفات حالة واضحة، واحدة للجميع.'),
+                       X('chance','Size the study for the precision you need; report 95% CIs.','احسب حجم الدراسة للدقة المطلوبة؛ واكتب فواصل الثقة 95%.'), NA];
+  case 'qe':   return [X('selection','Keep the population definition the same before and after (and in the comparison units).','حافظ على تعريف المجتمع نفسه قبل وبعد (وفي وحدات المقارنة).'),
+                       X('information','Keep the outcome definition and coding stable across the whole period.','حافظ على تعريف النتيجة وترميزها ثابتين طوال الفترة.'),
+                       X('confounding', id === 'its' ? 'Model the pre-existing trend, seasonality and autocorrelation; look for other changes at the same date.' : id === 'cba' ? 'Check that trends were parallel before the change; look for other changes in one group only.' : 'Without a comparison, any secular trend or regression to the mean looks like an effect: add a control group or many time points.',
+                                       id === 'its' ? 'نمذج الاتجاه السابق والموسمية والارتباط الذاتي؛ وابحث عن تغييرات أخرى في التاريخ نفسه.' : id === 'cba' ? 'تحقّق من توازي الاتجاهات قبل التغيير؛ وابحث عن تغييرات أخرى في مجموعة واحدة فقط.' : 'دون مقارنة، يبدو أي اتجاه زمني أو ارتداد نحو المتوسط أثراً: أضف مجموعة مقارنة أو نقاطاً زمنية كثيرة.'),
+                       X('chance','Enough time points (or units) for a stable estimate; report 95% CIs.','نقاط زمنية (أو وحدات) كافية لتقدير مستقر؛ واكتب فواصل الثقة 95%.')];
+  case 'tte':  return [X('selection','Write the target trial first: eligibility, strategies, time zero, follow-up. Align them at time zero.','اكتب التجربة المستهدفة أولاً: الأهلية، والاستراتيجيات، ونقطة البداية، والمتابعة. ووحّدها عند نقطة البداية.'),
+                       X('information','Define treatment and outcome from the data as the trial would have.','عرّف العلاج والنتيجة من البيانات كما كانت التجربة ستعرّفهما.'),
+                       X('confounding','Adjust for baseline (and, if needed, time-varying) confounders; clone, censor and weight when strategies overlap at the start.','عدّل للعوامل المربكة عند البداية (والمتغيّرة مع الزمن إن لزم)؛ واستخدم الاستنساخ والرقابة والأوزان حين تتداخل الاستراتيجيات في البداية.'),
+                       X('chance','Report the effect with its 95% CI.','اكتب الأثر مع فاصل الثقة 95%.')];
+  case 'self': return [X('selection','Include only people who had the outcome, with the exposure dated.','أدرج فقط من ظهرت لديهم النتيجة، مع تأريخ التعرّض.'),
+                       X('information','Define the risk and control windows before looking at the data.','حدّد فترة الخطر والفترات الضابطة قبل النظر في البيانات.'),
+                       X('confounding','Self-matching removes stable confounders; adjust for factors that change over time (age, season).','المطابقة الذاتية تزيل العوامل الثابتة؛ وعدّل للعوامل المتغيّرة مع الزمن (العمر، الموسم).'),
+                       X('chance','Report the relative incidence with its 95% CI.','اكتب الحدوث النسبي مع فاصل الثقة 95%.')];
+  case 'trial':return [X('selection','Define eligibility; account for everyone randomised (flow diagram).','حدّد الأهلية؛ واحسب كل من وُزّع عشوائياً (مخطط التدفق).'),
+                       X('information','Blind the outcome assessors; use validated measures.','عمِّ مقيّمي النتيجة؛ واستخدم أدوات موثّقة.'),
+                       X('confounding','Randomise, conceal the allocation, analyse by intention-to-treat.','وزّع عشوائياً، وأخفِ التخصيص، وحلّل حسب نية العلاج.'),
+                       X('chance','Calculate the sample size in advance; register the protocol (SPIRIT 2025); report 95% CIs.','احسب حجم العينة مسبقاً؛ وسجّل البروتوكول (SPIRIT 2025)؛ واكتب فواصل الثقة 95%.')];
+  default:     return [X('selection', id.includes('case-control') || id === 'nested-cc' ? 'Choose controls from the same population that produced the cases, regardless of exposure.' : b.includes('loss') ? 'Define the population clearly and keep follow-up complete.' : 'Define who is eligible, and how they were reached.',
+                                      id.includes('case-control') || id === 'nested-cc' ? 'اختر الشواهد من المجتمع نفسه الذي أنتج الحالات، بغض النظر عن تعرّضهم.' : b.includes('loss') ? 'حدّد المجتمع بوضوح وحافظ على متابعة كاملة.' : 'حدّد من المؤهَّل، وكيف وصلت إليه.'),
+                       X('information', b.includes('recall') ? 'Use records, not memory, where you can; same questions for everyone.' : 'Use validated tools; measure the same way in every group.',
+                                        b.includes('recall') ? 'استخدم السجلات لا الذاكرة متى أمكن؛ والأسئلة نفسها للجميع.' : 'استخدم أدوات موثّقة؛ وقِس بالطريقة نفسها في كل المجموعات.'),
+                       X('confounding', id === 'ecological' ? 'Group-level confounding is common; adjust for area characteristics and never infer to individuals.' : 'Name the confounders in advance (a causal diagram helps); restrict, match, then adjust.',
+                                        id === 'ecological' ? 'الإرباك على مستوى المجموعات شائع؛ عدّل لخصائص المناطق ولا تستنتج عن الأفراد.' : 'سمِّ العوامل المربكة مسبقاً (يساعد رسم سببي)؛ ثم قيّد وطابق، ثم عدّل.'),
+                       X('chance','Calculate the sample size in advance; report 95% CIs.','احسب حجم العينة مسبقاً؛ واكتب فواصل الثقة 95%.')];
+  }
 }
 
 return { LENS, LEARN, S, FOUR, LABEL, MEAS, ENEMY, defences };

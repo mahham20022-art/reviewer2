@@ -4,40 +4,68 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 
 /* ---------- question-type detection (EN + AR keywords; a guess the user can change) ---------- */
 const RULES = [
-  ['syn',  /(systematic review|meta-?analys|scoping|all (the )?(studies|trials)|literature|مراجعة منهجية|تحليل تلوي|الدراسات (المنشورة|كلها|مجتمعة)|ما نُشر|الأدبيات)/i],
+  ['syn',  /(systematic review|meta-?analys|scoping|all (the )?(studies|trials)|literature|what do (the )?(studies|trials) (say|show)|ماذا تقول الدراسات|الدراسات السابقة|مراجعة منهجية|تحليل تلوي|الدراسات (المنشورة|كلها|مجتمعة)|ما نُشر|الأدبيات)/i],
   ['mix',  /(mixed method|and interview|then interview|both numbers|منهج مختلط|ثم (نقابل|مقابلات)|أرقام.*مقابل)/i],
   ['qual', /(experienc|lived|what is .* like|living with|perception|perceive|feel|meaning|how do .* (cope|understand|decide)|تجرب|يعيش|تعيش|معاناة|يشعر|تشعر|نظرة|فهم .* ل|كيف (يرى|ترى|يتخذ))/i],
   ['dx',   /(accura|sensitiv|specific|diagnos(e|tic)|detect|screening test|predictive value|دقة|حساسي|نوعية|تشخيص|كشف)/i],
-  ['ther', /(effect of|efficacy|effective|does .* (improve|reduce|shorten|prevent|lower)|treatment|therapy|intervention|programme|program|versus|vs\.?|compared with|يحسّ?ن|يقلل|يقصّ?ر|يمنع|علاج|تدخل|برنامج|مقابل|مقارنة)/i],
-  ['px',   /(predict|prognos|who will|risk score|score|outcome after|survival|recover(y)? after|مآل|تنبؤ|سيتعافى|من سي|البقاء|النتيجة بعد|مقياس)/i],
+  ['ther', /(effect of|efficacy|effective|does .* (improve|reduce|shorten|prevent|lower)|treated with|treatment|therapy|intervention|programme|program|protocol|versus|vs\.?|compared with|يحسّ?ن|يقلل|يقصّ?ر|يمنع|علاج|تدخل|برنامج|مقابل|مقارنة)/i],
+  ['px',   /(predict|prognos|who will|which .* will|valid(ate|ity)? .* score|score .* valid|risk score|score|outcome after|survival|recover(y)? after|مآل|تنبؤ|سيتعافى|من سي|البقاء|النتيجة بعد|مقياس)/i],
   ['desc', /(prevalen|how (many|common)|proportion|frequency|incidence of|characteristics|knowledge|attitude|practice|survey|انتشار|كم (عدد|نسبة|مريض)|نسبة|معدل حدوث|خصائص|معرفة|مواقف|ممارسات|استبيان)/i],
-  ['aet',  /(risk|associat|cause|linked|lead to|factor|exposure|(better|worse|more|less|faster|slower) .* than|أفضل|أسوأ|أكثر من|أقل من|ممن|خطر|مرتبط|ارتباط|يسبب|تسبب|عامل|تعرض|تعرّض|يرفع)/i],
+  ['aet',  /(\b(more|less|fewer|better|worse)\b|أكثر|أقل|risk|associat|cause|linked|lead to|factor|exposure|why do .* differ|why does .* differ|differ between|لماذا يختلف|لماذا تختلف|(better|worse|more|less|faster|slower) .* than|أفضل|أسوأ|أكثر من|أقل من|ممن|خطر|مرتبط|ارتباط|يسبب|تسبب|عامل|تعرض|تعرّض|يرفع)/i],
 ];
 function detect(text){ for (const [id, re] of RULES) if (re.test(text)) return id; return null; }
 
-/* best-effort PICO/PECO pull; every slot stays editable */
+/* best-effort PICO/PECO pull; the user confirms and edits every slot on the next screen */
+const PEOPLE = /\b(patients?|adults?|children|infants?|neonates?|women|men|mothers?|people|students?|nurses?|doctors?|physicians?|residents?|survivors?|users?|smokers?|elderly|population|participants|cases)\b|مرضى|المرضى|البالغين|الأطفال|النساء|الرجال|الأمهات|طلاب|الطلاب|الممرضين|الممرضات|الأطباء|المقيمين|الناجين|كبار السن|المدخنين|سكان|المشاركين|الحوامل/i;
 function extract(text){
-  const t = text.trim().replace(/[?؟.]+$/,'');
+  let t = text.trim().replace(/[?؟.!]+$/,'').replace(/^(?:i (?:have )?noticed|i observed|i wonder|we (?:have )?noticed)\s+(?:that\s+)?/i,'').replace(/^(?:لاحظتُ?|لاحظنا|أتساءل)\s+(?:أنّ?\s+)?/,'');
   const out = {};
+  const set = (k, v) => { if (v && !out[k]) out[k] = v.trim(); };
   let m;
-  if ((m = t.match(/\b(?:in|among)\s+(?!detecting|diagnosing|better|worse|a better|a worse)(.{3,60}?)(?:,|\?|$| who | after | compared| versus| vs)/i))) out.P = m[1];
-  if ((m = t.match(/(?:لدى|عند|بين|في)\s+(مرضى\s+[^،؟]{2,40}|[^،؟]{3,40}?)(?:،|$|\s+مقارنة)/))) out.P = out.P || m[1];
-  if ((m = t.match(/\b(?:does|do|is|are|can)\s+(.{3,50}?)\s+(?:cause|raise|increase|reduce|improve|shorten|prevent|lower|predict|associated with|linked to|lead to|affect)\s+(.{3,60}?)(?:\s+(?:in|among|compared|versus|vs)\b|$)/i))) { out.E = m[1]; out.O = m[2]; }
-  if ((m = t.match(/(?:هل)\s+(?:يرفع|يسبب|تسبب|يقلل|تقلل|يحسن|يحسّن|يقصّر|يقصر|يمنع|يرتبط|ترتبط)\s+(.{2,40}?)\s+(?:خطر\s+)?(.{2,50}?)(?:\s+(?:لدى|عند|في|بين|مقارنة)|$)/))) { out.E = out.E || m[1]; out.O = out.O || m[2]; }
-  if ((m = t.match(/\b(?:compared (?:with|to)|versus|vs\.?)\s+(.{2,50})$/i)) || (m = t.match(/(?:مقارنة\s+(?:ب|مع)|مقابل)\s*(.{2,50})$/))) out.C = m[1];
-  if ((m = t.match(/\b(?:accura\w*|sensitivity|specificity)\s+(?:is|of|are)\s+(.{2,40}?)\s+(?:for|in|at|to)\s+(?:detecting|diagnosing|identifying|detect|diagnose)?\s*(.{2,50}?)(?:\s+in\s+|$)/i))) { out.E = m[1]; out.O = m[2]; }
-  if ((m = t.match(/(?:دقة|حساسية)\s+(.{2,40}?)\s+(?:في|ل)\s*(?:كشف|تشخيص)\s+(.{2,50}?)(?:\s+(?:لدى|عند|في)\s+|$)/))) { out.E = out.E || m[1]; out.O = out.O || m[2]; }
-  if ((m = t.match(/living with\s+(.+?)(?:\s+like|\s+for|$)/i))) out.E = m[1];
-  if ((m = t.match(/\bhow many\s+(.+?)\s+(?:take|have|use|are|receive|get)\s+(.+)$/i))) { out.P = m[1]; out.O = m[2]; }
-  if ((m = t.match(/كيف\s+(?:تعيش|يعيش|يعيشون|يرى|ترى|يتعامل|تتعامل)\s+(.+?)\s+مع\s+(.+)$/))) { out.P = m[1]; out.E = m[2]; }
-  if ((m = t.match(/كم\s+(?:عدد\s+)?(.+?)\s+(?:يتناول|يتناولون|لديهم|يستخدم)\s+(.+)$/))) { out.P = m[1]; out.O = m[2]; }
-  if (!out.P && (m = t.match(/\b(?:for|among)\s+(?!detecting|diagnosing)([^,?]{3,40})$/i))) out.P = m[1];
-  if ((m = t.match(/\b(?:people|patients|those) who\s+(.+?)\s+((?:do|arrive|are|feel|recover|live|get|have)\s+(?:in\s+(?:a\s+)?)?(?:better|worse|more|less|faster|slower).*?)\s+than\s+(?:those|people|patients)?\s*(?:who\s+)?(.+)$/i))) { out.E = m[1]; out.O = m[2]; out.C = m[3]; }
-  if ((m = t.match(/(?:أن\s+)?(من\s+.+?)\s+((?:يصلون|يكونون|يتحسنون|يتعافون|يعيشون|يشعرون)\s+.+?)\s+(?:ممن|من الذين|مقارنة بمن)\s+(.+)$/))) { out.E = m[1]; out.O = m[2]; out.C = 'من ' + m[3]; }
-  if (out.O) out.O = out.O.replace(/^(?:the\s+)?risk of\s+/i,'').replace(/^خطر\s+/,'');
+  // --- English ---
+  if ((m = t.match(/\s+(?:compared (?:with|to)|versus|vs\.?)\s+(.+)$/i))){ let c = m[1]; const vb = c.match(/\s+(?:reduce|reduces|improve|improves|shorten|prevent|lower|increase|cause|affect|predict|raise)\b/i);
+    if (vb){ t = t.slice(0, m.index) + c.slice(vb.index); set('C', c.slice(0, vb.index)); m = null; } }
+  if (m){ let c = m[1]; const pm = c.match(/\s+(?:in|among)\s+(.+)$/i); if (pm){ set('P', pm[1]); c = c.slice(0, pm.index); } set('C', c); t = t.slice(0, m.index); }
+  if ((m = t.match(/^(.*)\s+(?:in|among|for)\s+([^,]{3,60})$/i)) && PEOPLE.test(m[2]) && !/\b(?:in|among|for)\b/i.test(m[2])){ set('P', m[2]); t = m[1]; }
+  if ((m = t.match(/^(?:the\s+)?(\w+(?:\s+\w+)?)\s+who\s+(.+?)\s+((?:\w+\s+)?(?:(?:in|a)\s+)*(?:better|worse|more|less|fewer|faster|slower|longer|shorter|higher|lower)\b.*?)\s+than\s+(?:those|people|patients|others)?\s*(?:who\s+)?(.+)$/i))){
+    if (!/^(people|those|persons?)$/i.test(m[1])) set('P', m[1]); set('E', m[2]); set('O', m[3]); set('C', m[4]); }
+  else if ((m = t.match(/^(?:the\s+)?(\w+(?:\s+\w+)?)\s+who\s+(.+?)\s+(\w+\s+(?:more|less|better|worse|faster|slower|longer|more often|less often)\b.*)$/i))){
+    if (!/^(people|those|persons?)$/i.test(m[1])) set('P', m[1]); set('E', m[2]); set('O', m[3]); }
+  if ((m = t.match(/^(?:do|are|is)\s+(\w+(?:\s+\w+)?)\s+(?:treated with|taking|on|given|receiving|who (?:take|receive|get))\s+(.+?)\s+(?:have|has|get|show|experience)\s+(.+?)(?:\s+than\s+(?:those|patients|people)?\s*(?:treated with|taking|on|given|receiving|who (?:take|receive|get))?\s*(.+))?$/i))){
+    set('P', m[1]); set('E', m[2]); set('O', m[3]); set('C', m[4]); }
+  if ((m = t.match(/^(?:is|are)\s+(.+?)\s+an?\s+(?:risk|prognostic|protective)\s+factors?\s+(?:for|of)\s+(.+)$/i))){ set('E', m[1]); set('O', m[2]); }
+  if ((m = t.match(/\b(?:risk|prognostic) factors?\s+(?:for|of)\s+(.+)$/i))) set('O', m[1]);
+  if ((m = t.match(/\bassociation\s+(?:between|of)\s+(.+?)\s+(?:and|with)\s+(.+)$/i))){ set('E', m[1]); set('O', m[2]); }
+  if ((m = t.match(/^(?:does|do|is|are|can|will|did)\s+(.{3,60}?)\s+(?:cause|raise|increase|reduce|improve|shorten|prevent|lower|predict|affect|worsen|change|(?:be\s+)?associated with|linked to|lead to|raise the risk of|increase the risk of|reduce the risk of)\s+(.{2,80})$/i))){ set('E', m[1]); set('O', m[2]); }
+  if ((m = t.match(/\b(?:accura\w*|sensitivity|specificity)\s+(?:is|of|are)\s+(.{2,40}?)\s+(?:for|in|at|to)\s+(?:detecting|diagnosing|identifying|detect|diagnose)?\s*(.{2,60})$/i))){ set('E', m[1]); set('O', m[2]); }
+  if ((m = t.match(/\bwhich\s+(.+?)\s+will\s+(?:have|develop|get|die|recover|be)\s*(.*)$/i))){ set('P', m[1]); set('O', m[2] || null); }
+  if ((m = t.match(/\b(?:prevalence|incidence|frequency|proportion)\s+of\s+(.+?)(?:\s+(?:in|among)\s+(.+))?$/i))){ set('O', m[1]); set('P', m[2]); }
+  if ((m = t.match(/living with\s+(.+?)(?:\s+like|\s+for|$)/i))) set('E', m[1]);
+  if ((m = t.match(/\bhow do\s+(.+?)\s+(?:perceive|experience|see|view|understand|decide(?: to)?|cope with|feel about)\s+(.+)$/i))){ set('P', m[1]); set('E', m[2]); }
+  if ((m = t.match(/\bhow many\s+(.+?)\s+(?:take|have|use|are|receive|get)\s+(.+)$/i))){ set('P', m[1]); set('O', m[2]); }
+  if ((m = t.match(/\b(?:of|on)\s+(.+?)\s+for\s+(.+)$/i)) && /review|trials|studies/i.test(t)){ set('E', m[1]); set('P', m[2]); }
+  // --- Arabic ---
+  if ((m = t.match(/\s+مقارنة\s+(?:بـ?|مع)\s*(.+)$/)) || (m = t.match(/\s+مقابل\s+(.+)$/))){ let c = m[1]; const pm = c.match(/\s+(?:لدى|عند|بين)\s+(.+)$/); if (pm){ set('P', pm[1]); c = c.slice(0, pm.index); } set('C', c.replace(/^(?:من|الذين)\s+/,'')); t = t.slice(0, m.index); }
+  if ((m = t.match(/\s+(?:لدى|عند|بين)\s+([^،]{3,60})$/))){ set('P', m[1]); t = t.slice(0, m.index); }
+  if ((m = t.match(/^(.*?)\s*(?:^|\s)(?:الذين|اللذين|اللواتي|اللاتي|من)\s+(.+?)\s+(?:ممن|من الذين|مقارنة\s+(?:بمن|بالذين))\s+(.+)$/)) || (m = t.match(/^(.*?)\s*(?:^|\s)(?:الذين|اللواتي|اللاتي)\s+(.+)()$/))){
+    const subj = m[1].replace(/^(?:أنّ?|إنّ?)\s+/,'').trim(), w = m[2].split(/\s+/);
+    let j = w.findIndex((x, i) => i > 0 && (/^[يت]\S{2,}(?:ون|ن)$/.test(x) || /^(?:أكثر|أقل|أفضل|أسوأ)$/.test(x)));
+    if (j > 0){ if (subj && !/^(?:الناس|الأشخاص|الأفراد)$/.test(subj)) set('P', subj); set('E', w.slice(0, j).join(' ')); set('O', w.slice(j).join(' ')); if (m[3]) set('C', m[3]); }
+  }
+  if ((m = t.match(/(?:هل)\s+(?:يرفع|يسبب|تسبب|يقلل|تقلل|يحسن|يحسّن|يقصّر|يقصر|يمنع|يرتبط|ترتبط|يزيد|تزيد)\s+(.{2,40}?)\s+(?:خطر\s+)?(.{2,60})$/))){ set('E', m[1]); set('O', m[2]); }
+  if ((m = t.match(/^هل\s+(.+?)\s+(?:مرتبط|مرتبطة|يرتبط|ترتبط)\s+(?:بـ?|مع)\s*(.+)$/))){ set('E', m[1]); set('O', m[2]); }
+  if ((m = t.match(/(?:العوامل|عوامل الخطر)\s+(?:المرتبطة|المؤدية)\s+(?:بـ?|إلى)\s*(.+)$/))) set('O', m[1]);
+  if ((m = t.match(/(?:انتشار|حدوث|معدل)\s+(.+)$/))) set('O', m[1]);
+  if ((m = t.match(/(?:دقة|حساسية)\s+(.{2,40}?)\s+(?:في|ل)\s*(?:كشف|تشخيص)\s+(.{2,60})$/))){ set('E', m[1]); set('O', m[2]); }
+  if ((m = t.match(/كيف\s+(?:تعيش|يعيش|يعيشون|يرى|ترى|يتعامل|تتعامل)\s+(.+?)\s+مع\s+(.+)$/))){ set('P', m[1]); set('E', m[2]); }
+  if ((m = t.match(/كيف\s+(?:يتخذ|تتخذ|يرى|ترى|ينظر|تنظر)\s+(.+?)\s+(?:قرار\s+)?(.+)$/))){ set('P', m[1]); set('E', m[2]); }
+  if ((m = t.match(/كم\s+(?:عدد\s+)?(.+?)\s+(?:يتناول|يتناولون|لديهم|يستخدم|يستخدمون)\s+(.+)$/))){ set('P', m[1]); set('O', m[2]); }
+  if ((m = t.match(/(?:ماذا تقول|ما الذي تقوله)\s+(?:الدراسات|الأدبيات)\s+(?:عن|حول)\s+(.+?)(?:\s+في\s+(.+))?$/))){ set('E', m[1]); set('P', m[2]); }
+  // --- tidy ---
+  if (out.O) out.O = out.O.replace(/^(?:the\s+)?risk of\s+/i,'').replace(/^خطر\s+/,'').replace(/^بال/,'ال');
   const ADJ = /^(المبكر|المبكرة|المتأخر|المتأخرة|اليومي|اليومية|الوريدي|الفموي|العالي|المنخفض|الشديد|القليل|الطويل|القصير|المزمن|الحاد|المستمر)\s+/;
   if (out.E && out.O && ADJ.test(out.O)){ const a = out.O.match(ADJ)[1]; out.E += ' ' + a; out.O = out.O.replace(ADJ,''); }
-  for (const k in out){ let v = out[k].replace(/^(the|a|an)\s+/i,'').trim(); if (v.length > 48) v = v.slice(0, 48).replace(/\s+\S*$/,'') + '…'; out[k] = v; }
+  for (const k in out){ let v = out[k].replace(/^(the|a|an)\s+/i,'').trim(); if (/^[A-Z][a-z]/.test(v)) v = v[0].toLowerCase() + v.slice(1); if (!v){ delete out[k]; continue; } if (v.length > 60) v = v.slice(0, 60).replace(/\s+\S*$/,'') + '…'; out[k] = v; }
   return out;
 }
 
@@ -51,7 +79,7 @@ const DEF = {
       onset:'Onset', follow:'Follow-up', adjusted:'Adjusted for known predictors', predictors:'Predictors', model:'Model', riskP:'Individual risk', existing:'Existing model', newpts:'New patients', calib:'Calibration',
       one:'One patient', series:'Several patients', nocomp:'No comparison group', moment:'At one moment', quest:'Questionnaire', resp:'Respondents', nonresp:'Non-responders', reg:'Registry', stream:'All patients, over time',
       parts:'Participants', interviews:'Interviews', themes:'Themes', essence:'Essence', loop:'Sample ⇄ analyse', theory:'Theory', field:'In the field', observe:'Observation',
-      studies:'Studies', screen:'Screen & appraise', pooled:'Pooled estimate', map:'Evidence map', quan:'QUAN', qual:'QUAL', merge:'Merge', explain:'Explain', build:'Build tool', test:'Test', Rcirc:'R'},
+      studies:'Studies', screen:'Screen & appraise', pooled:'Pooled estimate', map:'Evidence map', quan:'QUAN', qualT:'QUAL', merge:'Merge', explain:'Explain', build:'Build tool', test:'Test', Rcirc:'R'},
   ar:{P:'المجتمع', aet:['المتعرّضون','غير المتعرّضين'], ther:['التدخل','المقارنة'], dx:['الاختبار المدروس','المعيار المرجعي'], px:['العامل','—'], desc:['الخاصية','—'], qual:['التجربة','—'], syn:['التدخل','المقارنة'], mix:['التعرّض','—'], O:'النتيجة',
       time:'الزمن', now:'الآن', past:'الماضي', future:'المستقبل', look:'النظر إلى الماضي', R:'توزيع عشوائي', wash:'تصفية', cases:'الحالات', controls:'الشواهد', withO:'مع', noO:'دون',
       hazard:'نافذة الخطر', ctrlw:'نوافذ ضابطة', same:'الشخص نفسه', risk:'فترة الخطر', snap:'لحظة واحدة', groups:'مجموعات لا أفراد', clusters:'عناقيد', margin:'الهامش', newer:'الخيار الجديد', std:'المعيار',
@@ -60,7 +88,7 @@ const DEF = {
       onset:'البداية', follow:'المتابعة', adjusted:'مع تعديل للمنبئات المعروفة', predictors:'المنبئات', model:'النموذج', riskP:'خطر الفرد', existing:'نموذج قائم', newpts:'مرضى جدد', calib:'المعايرة',
       one:'مريض واحد', series:'عدة مرضى', nocomp:'لا مجموعة مقارنة', moment:'في لحظة واحدة', quest:'استبانة', resp:'المستجيبون', nonresp:'غير المستجيبين', reg:'السجل', stream:'كل المرضى عبر الزمن',
       parts:'المشاركون', interviews:'مقابلات', themes:'محاور', essence:'الجوهر', loop:'معاينة ⇄ تحليل', theory:'نظرية', field:'في الميدان', observe:'ملاحظة',
-      studies:'الدراسات', screen:'فرز وتقييم', pooled:'التقدير المجمّع', map:'خريطة الأدلة', quan:'كمي', qual:'نوعي', merge:'دمج', explain:'تفسير', build:'بناء أداة', test:'اختبار', Rcirc:'ع'},
+      studies:'الدراسات', screen:'فرز وتقييم', pooled:'التقدير المجمّع', map:'خريطة الأدلة', quan:'كمي', qualT:'نوعي', merge:'دمج', explain:'تفسير', build:'بناء أداة', test:'اختبار', Rcirc:'ع'},
 };
 
 /* ---------- SVG primitives (viewBox 640×340) ---------- */
@@ -122,9 +150,10 @@ function blueprint(id, line, S, lang){
       g += `<rect x="${x}" y="${260-h1}" width="40" height="${h1}" rx="6" class="bar c"/><rect x="${x+46}" y="${260-h2}" width="40" height="${h2}" rx="6" class="bar o"/>` + tx(x+43,284,(lang==='ar'?'مجموعة ':'Group ')+(i+1),'s'); });
     g += tx(320,40,d.groups,'s') + `<rect x="420" y="50" width="12" height="12" rx="3" class="bar c"/>` + tx(440,60,E,'s','start') + `<rect x="420" y="72" width="12" height="12" rx="3" class="bar o"/>` + tx(440,82,O,'s','start');
     break; }
-  case 'rct': case 'pragmatic-rct': case 'test-rct': case 'cluster-rct': {
+  case 'rct': case 'pragmatic-rct': case 'test-rct': case 'cluster-rct': case 'nrct': {
     const cl = id === 'cluster-rct', tr = id === 'test-rct';
-    g += box(20,128,130,74, cl ? `${d.clusters}: ${P}` : P) + ar(150,165,186,165) + R(212,165,d.Rcirc);
+    g += box(20,128,130,74, cl ? `${d.clusters}: ${P}` : P) + ar(150,165,186,165) + R(212,165, id === 'nrct' ? (lang==='ar'?'؟':'?') : d.Rcirc);
+    if (id === 'nrct') g += tx(212,214,lang==='ar'?'تخصيص غير عشوائي':'Not by chance','s');
     g += cv('M236 165 C262 165 262 95 288 95') + cv('M236 165 C262 165 262 235 288 235');
     g += box(292,62,150,66, tr ? d.strategyA : E, 'c', tr ? d.mgmt : '') + box(292,202,150,66, tr ? d.strategyB : C, '', tr ? d.mgmt : '');
     g += ar(444,95,472,95,'flow') + ar(444,235,472,235,'flow') + box(476,62,140,66,O,'o') + box(476,202,140,66,O,'o');
@@ -224,43 +253,137 @@ function blueprint(id, line, S, lang){
     if (id === 'sr-ma') g += `<g transform="translate(380,60)">${[0,1,2,3,4].map(i => `<path d="M${40+i*12} ${30+i*30} h${70-i*6}" class="ci"/><rect x="${70+i*6}" y="${25+i*30}" width="10" height="10" class="sq"/>`).join('')}<path d="M95 185 l25 -10 25 10 -25 10z" class="dia"/><path d="M120 10 V200" class="mk dash"/></g>` + tx(500,290,d.pooled,'s');
     else g += `<g transform="translate(390,70)">${Array.from({length:20},(_,i)=>`<rect x="${(i%5)*42}" y="${Math.floor(i/5)*42}" width="36" height="36" rx="6" class="hm" style="opacity:${[.2,.9,.5,.1,.7][i%5]}"/>`).join('')}</g>` + tx(495,262,d.map,'s');
     break; }
-  case 'mm-conv': g += box(40,60,170,60,d.quan,'c') + box(40,200,170,60,d.qual) + ar(212,90,300,150) + ar(212,230,300,180) + box(304,130,130,64,d.merge,'o') + ar(436,162,480,162) + box(484,130,130,64,O,'o'); break;
-  case 'mm-expl': g += box(40,130,160,64,d.quan,'c') + ar(202,162,250,162) + box(254,130,150,64,d.qual,'', d.explain) + ar(406,162,450,162) + box(454,130,150,64,O,'o') + axis(300,'','',d.time); break;
-  case 'mm-explor': g += box(40,130,160,64,d.qual) + ar(202,162,250,162) + box(254,130,150,64,d.build,'c') + ar(406,162,450,162) + box(454,130,150,64,d.quan,'o', d.test) + axis(300,'','',d.time); break;
+  case 'mm-conv': g += box(40,60,170,60,d.quan,'c') + box(40,200,170,60,d.qualT) + ar(212,90,300,150) + ar(212,230,300,180) + box(304,130,130,64,d.merge,'o') + ar(436,162,480,162) + box(484,130,130,64,O,'o'); break;
+  case 'mm-expl': g += box(40,130,160,64,d.quan,'c') + ar(202,162,250,162) + box(254,130,150,64,d.qualT,'', d.explain) + ar(406,162,450,162) + box(454,130,150,64,O,'o') + axis(300,'','',d.time); break;
+  case 'mm-explor': g += box(40,130,160,64,d.qualT) + ar(202,162,250,162) + box(254,130,150,64,d.build,'c') + ar(406,162,450,162) + box(454,130,150,64,d.quan,'o', d.test) + axis(300,'','',d.time); break;
   }
   return `<svg viewBox="0 0 640 340" class="bp" role="img" aria-label="${esc(id)}" ${lang==='ar'?'direction="rtl"':''}>
     <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahd"/></marker>
     <marker id="ahm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="ahm"/></marker></defs>${g}</svg>`;
 }
 
-/* ---------- the sentences a design allows and forbids ---------- */
+/* ---------- the sentences a design allows and forbids ----------
+   Written about groups, never by splicing the user's phrase into a verb slot, so they stay grammatical
+   whatever the user typed. User values are quoted: “…” in English, «…» in Arabic. */
 function sentences(d, S, lang){
-  const line = d.line, df = DEF[lang]; const [E0,C0] = df[line] || df.aet;
-  const lc = v => lang === 'en' ? v.charAt(0).toLowerCase() + v.slice(1) : v;
-  const qq = v => lang === 'ar' ? `«${v}»` : v;
-  const P = S.P ? qq(S.P) : lc(df.P), E = S.E ? qq(S.E) : lc(E0), C = S.C ? qq(S.C) : lc(C0), O = S.O ? qq(S.O) : lc(df.O);
-  const ar = lang === 'ar';
-  const k = d.lvl ? 'l'+d.lvl : d.k;
-  const T = {
-    l1:[ar?`بين ${P}، كانت لدى نسبة معيّنة ${O} (مع فاصل ثقة).`:`Among ${P}, a given proportion had ${O} (with a confidence interval).`, ar?`${E} يرتبط ب${O} أو يسببها.`:`${E} is associated with, or causes, ${O}.`],
-    l2:[ar?`لدى ${P}، ارتبط ${E} ب${O}.`:`In ${P}, ${E} was associated with ${O}.`, ar?`${E} يؤدي إلى ${O}.`:`${E} leads to ${O}.`],
-    l3:[ar?`لدى ${P}، ارتبط ${E} ب${O} مقارنة ب${C}؛ وبعد التعديل للعوامل المربكة المقيسة يشير التقدير إلى أثر محتمل.`:`In ${P}, ${E} was associated with ${O} compared with ${C}; after adjustment for measured confounders, the estimate suggests a possible effect.`, ar?`ثبت أن ${E} يسبب ${O}.`:`${E} is proven to cause ${O}.`],
-    l4:[ar?`لدى ${P}، غيّر ${E} النتيجة ${O} مقارنة ب${C}.`:`In ${P}, ${E} changed ${O} compared with ${C}.`, ar?`${E} ينجح مع كل المرضى.`:`${E} works for every patient.`],
-    acc:[ar?`لدى ${P}، بلغت حساسية ${E} ونوعيته مقابل ${C} قيمتين محددتين.`:`In ${P}, ${E} had a measured sensitivity and specificity against ${C}.`, ar?`استخدام ${E} يحسّن نتائج المرضى.`:`Using ${E} improves patient outcomes.`],
-    pred:[ar?`لدى ${P}، تنبأ ${E} ب${O} (بتمييز ومعايرة مقيسين).`:`In ${P}, ${E} predicted ${O} (with measured discrimination and calibration).`, ar?`تغيير ${E} سيغيّر ${O}.`:`Changing ${E} will change ${O}.`],
-    mean:[ar?`وصف المشاركون كيف شكّل ${E} تجربتهم.`:`Participants described how ${E} shaped their experience.`, ar?`60% من ${P} يشعرون بذلك.`:`60% of ${P} feel this way.`],
-    syn:[ar?`عبر الدراسات المضمّنة، ومع درجة يقين محددة، يشير الدليل إلى…`:`Across the included studies, with a stated certainty of evidence, the evidence suggests…`, ar?`التجميع يحوّل الدراسات الضعيفة إلى دليل قوي.`:`Pooling turns weak studies into strong evidence.`],
-    mix:[ar?`أظهرت الأرقام نمطاً، وفسّرت المقابلات أسبابه.`:`The numbers showed a pattern, and the interviews explained it.`, ar?`المقابلات تثبت صحة الأرقام.`:`The interviews prove the numbers.`],
-  }[k];
-  return { yes:T[0], no:T[1] };
+  const ar = lang === 'ar', q = v => ar ? `«${v}»` : `“${v}”`;
+  const tag = (base, v) => v ? `${base} ${q(v)}` : base;           // "the outcome “X”" / «النتيجة «X
+  const P  = S.P ? (ar ? q(S.P) : S.P) : (ar ? 'المشاركين' : 'your participants');
+  const O  = ar ? tag('النتيجة', S.O) : tag('the outcome', S.O);
+  const E  = ar ? tag('التعرّض', S.E) : tag('the exposure', S.E);
+  const X  = ar ? tag('التدخل', S.E) : tag('the intervention', S.E);
+  const C  = ar ? (S.C ? q(S.C) : 'مجموعة المقارنة') : (S.C ? q(S.C) : 'the comparator');
+  const gE = ar ? (S.E ? `مجموعة ${q(S.E)}` : 'المجموعة المتعرّضة') : (S.E ? `the ${q(S.E)} group` : 'the exposed group');
+  const gC = ar ? (S.C ? `مجموعة ${q(S.C)}` : 'مجموعة المقارنة') : (S.C ? `the ${q(S.C)} group` : 'the comparison group');
+  const T = ar ? {
+    prev:[`بين ${P}، بلغت نسبة من لديهم ${O} …٪ (فاصل ثقة 95٪: … إلى …).`, `${E} يسبّب ${O}.`],
+    survey:[`بين المستجيبين من ${P}، أفاد …٪ بوجود ${O} (مع معدل الاستجابة وفاصل الثقة).`, `هذا ما يراه كل ${P}.`],
+    registry:[`في السجل، سُجّلت ${O} لدى … من كل 100 مريض خلال المتابعة.`, `${E} يسبّب ${O}.`],
+    'case-report':[`لدى مريض واحد، ظهرت ${O} بعد ${E}؛ وهذه فرضية تستحق الاختبار.`, `هكذا يستجيب المرضى عموماً.`],
+    'case-series':[`لدى … مرضى مختارين، ظهرت ${O} عند … منهم (أعداد، لا معدل عام)؛ وهذه فرضية تستحق الاختبار.`, `${X} فعّال، أو: تظهر ${O} لدى …٪ من المرضى.`],
+    ecological:[`المناطق التي يكثر فيها ${E} كانت معدلات ${O} فيها أعلى.`, `الأفراد المتعرّضون تزيد لديهم ${O} (مغالطة إيكولوجية).`],
+    cross:[`لدى ${P}، كانت ${O} أكثر شيوعاً في ${gE} منها في ${gC}، في اللحظة نفسها.`, `${E} أدّى إلى ${O} (لا نعرف أيهما سبق الآخر).`],
+    cohort:[`لدى ${P}، كان خطر ${O} في ${gE} أعلى (أو أقل) منه في ${gC} (خطر نسبي معدّل مع فاصل ثقة 95٪)؛ ويبقى الإرباك غير المقيس ممكناً.`, `ثبت أن ${E} يسبّب ${O}.`],
+    cc:[`كانت نسبة ${E} بين الحالات (أصحاب ${O}) أعلى منها بين الشواهد (نسبة أرجحية معدّلة مع فاصل ثقة 95٪).`, `…٪ من المتعرّضين تصيبهم ${O} (هذا التصميم لا يقدّر الخطر المطلق).`],
+    self:[`لدى الأشخاص أنفسهم، كانت ${O} أكثر في الفترة التي تلي ${E} منها في فتراتهم الضابطة (نسبة معدلات الحدوث مع فاصل ثقة 95٪).`, `المتعرّضون تزيد لديهم ${O} طوال حياتهم مقارنة بغيرهم.`],
+    tte:[`بمحاكاة تجربة تقارن ${X} مع ${C} لدى ${P}، كان الأثر المقدّر على ${O} … (فاصل ثقة 95٪)، بشرط صحة الافتراضات المعلنة (لا إرباك غير مقيس).`, `هذه النتيجة تعادل تجربة معشّاة.`],
+    its:[`بعد بدء ${X}، تغيّر مستوى ${O} أو اتجاهها بما يتجاوز الاتجاه السابق.`, `لم يتغيّر شيء آخر في الوقت نفسه.`],
+    cba:[`مقارنة بالوحدات الضابطة، تغيّرت ${O} أكثر حيث طُبّق ${X} (فرق الفروق مع فاصل ثقة 95٪).`, `${X} وحده سبب كل التغيّر.`],
+    'before-after':[`بعد ${X}، تغيّرت ${O} بمقدار … مقارنة بما قبله.`, `${X} هو سبب التغيّر (قد يكون اتجاهاً زمنياً أو ارتداداً نحو المتوسط).`],
+    nrct:[`لدى ${P}، اختلفت ${O} بين من خُصّصوا إلى ${X} ومن خُصّصوا إلى ${C}، بعد التعديل للفروق المقيسة عند البداية (فاصل ثقة 95٪).`, `${X} غيّر ${O}، كما لو كانت تجربة معشّاة.`],
+    rct:[`لدى ${P}، غيّر التخصيصُ إلى ${X} ${O} مقارنة مع ${C} (حجم الأثر مع فاصل ثقة 95٪).`, `${X} ينجح مع كل مريض.`],
+    'pragmatic-rct':[`في الرعاية المعتادة لدى ${P}، غيّرت استراتيجية ${X} ${O} مقارنة مع ${C} (فاصل ثقة 95٪).`, `${X} يعمل بالكفاءة نفسها في الظروف المثالية.`],
+    'cluster-rct':[`اختلفت ${O} في العناقيد المخصّصة إلى ${X} عنها في عناقيد ${C} (مع حساب الارتباط داخل العنقود).`, `كل فرد في العناقيد استفاد بالقدر نفسه.`],
+    'crossover-rct':[`لدى المرضى أنفسهم، اختلفت ${O} أثناء ${X} عنها أثناء ${C} (فرق داخل الفرد مع فاصل ثقة 95٪).`, `الأثر يدوم بعد إيقاف ${X}.`],
+    'ni-rct':[`لم يكن ${X} أسوأ من ${C} في ${O} بأكثر من الهامش المحدد مسبقاً Δ (حد فاصل الثقة داخل Δ).`, `${X} و${C} متكافئان، أو ${X} أفضل.`],
+    'test-rct':[`غيّرت استراتيجية قائمة على ${X} ${O} مقارنة مع استراتيجية ${C}.`, `الاختبار أدق، إذن هو يفيد المرضى.`],
+    dta:[`لدى ${P}، بلغت حساسية الاختبار${S.E?' '+q(S.E):''} …٪ ونوعيته …٪ مقابل ${S.C?q(S.C):'المعيار المرجعي'} (مع فواصل ثقة 95٪).`, `استخدام هذا الاختبار يحسّن نتائج المرضى.`],
+    'dx-cc':[`بين حالات معروفة وأصحاء مختارين، ميّز الاختبار${S.E?' '+q(S.E):''} بينهم بحساسية … ونوعية …؛ ومن المرجّح أن هذا يضخّم الدقة في الممارسة.`, `دقة الاختبار لدى المرضى المشتبه بهم هي نفسها.`],
+    inception:[`منذ بداية المرض لدى ${P}، ظهرت ${O} لدى …٪ خلال … (خطر مطلق عبر الزمن).`, `${E} يسبّب ${O}.`],
+    'prog-factor':[`لدى ${P}، ارتبط العامل${S.E?' '+q(S.E):''} بـ${O} بشكل مستقل عن المنبئات المعروفة (نسبة خطورة معدّلة مع فاصل ثقة 95٪، وقيمته المضافة).`, `تغيير هذا العامل سيغيّر ${O}.`],
+    'pm-dev':[`لدى ${P}، تنبأ النموذج بـ${O} بتمييز ومعايرة قيسا بالتحقق الداخلي؛ ويحتاج تحققاً خارجياً.`, `النموذج جاهز للاستخدام السريري.`],
+    'pm-val':[`لدى مرضى جدد، بلغ تمييز النموذج لـ${O} … ومعايرته … .`, `استخدام النموذج سيحسّن نتائج المرضى.`],
+    qual:[`وصف المشاركون كيف شكّلت ${S.E?`تجربة ${q(S.E)}`:'التجربة'} حياتهم (محاور مدعومة باقتباسات).`, `…٪ من ${P} يشعرون بذلك.`],
+    'sr-ma':[`عبر … دراسة مضمّنة، كان التقدير المجمّع لـ${X} مقابل ${C} على ${O} … (فاصل ثقة 95٪)، بدرجة يقين GRADE … .`, `التجميع يحوّل الدراسات الضعيفة إلى دليل قوي.`],
+    scoping:[`تضم الأدبيات … دراسة من الأنواع …؛ والفجوات هي … .`, `الدليل يشير إلى أن ${X} فعّال.`],
+    'mm-conv':[`حُلّلت الأرقام والمقابلات كلٌّ على حدة ثم دُمجت: أين اتفقت وأين اختلفت.`, `المقابلات تثبت صحة الأرقام.`],
+    'mm-expl':[`أظهرت الأرقام نمطاً، وفسّرت المقابلات اللاحقة أسبابه.`, `المقابلات تثبت صحة الأرقام.`],
+    'mm-explor':[`حدّدت المقابلات المفاهيم، وبُنيت منها أداة ثم اختُبرت كمّياً.`, `الأداة صالحة لأن المشاركين قالوا ذلك.`],
+  } : {
+    prev:[`Among ${P}, …% (95% CI … to …) had ${O}.`, `${E} causes ${O}.`],
+    survey:[`Among respondents from ${P}, …% reported ${O} (with the response rate and a 95% CI).`, `This is what all ${P} think.`],
+    registry:[`In the registry, ${O} was recorded in … per 100 patients over follow-up.`, `${E} causes ${O}.`],
+    'case-report':[`In one patient, ${O} followed ${E}; a hypothesis worth testing.`, `This is how patients respond in general.`],
+    'case-series':[`In … selected patients, ${O} occurred in … (counts, not a general rate); a hypothesis worth testing.`, `${X} is effective, or: ${O} occurs in …% of patients.`],
+    ecological:[`Areas with more of ${E} had higher rates of ${O}.`, `Exposed individuals have more of ${O} (the ecological fallacy).`],
+    cross:[`In ${P}, ${O} was more common in ${gE} than in ${gC}, at the same moment.`, `${E} led to ${O} (which came first is unknown).`],
+    cohort:[`In ${P}, the risk of ${O} was higher (or lower) in ${gE} than in ${gC} (adjusted risk ratio with 95% CI); unmeasured confounding remains possible.`, `${E} is proven to cause ${O}.`],
+    cc:[`Cases (people with ${O}) had ${E} more often than controls (adjusted odds ratio with 95% CI).`, `…% of exposed people develop ${O} (this design cannot estimate absolute risk).`],
+    self:[`Within the same people, ${O} was more frequent in the window after ${E} than in their control periods (incidence rate ratio with 95% CI).`, `Exposed people have more of ${O} over their lifetime than others.`],
+    tte:[`Emulating a trial of ${X} versus ${C} in ${P}, the estimated effect on ${O} was … (95% CI), if the stated assumptions hold (no unmeasured confounding).`, `This result is equivalent to a randomised trial.`],
+    its:[`After ${X} began, the level or trend of ${O} changed beyond the pre-existing trend.`, `Nothing else changed at the same time.`],
+    cba:[`Compared with control units, ${O} changed more where ${X} was introduced (difference-in-differences with 95% CI).`, `${X} alone caused all of the change.`],
+    'before-after':[`After ${X}, ${O} changed by … compared with before.`, `${X} caused the change (it may be a secular trend or regression to the mean).`],
+    nrct:[`In ${P}, ${O} differed between people allocated to ${X} and to ${C}, after adjusting for measured baseline differences (95% CI).`, `${X} changed ${O}, as a randomised trial would show.`],
+    rct:[`In ${P}, assignment to ${X} changed ${O} compared with ${C} (effect size with 95% CI).`, `${X} works for every patient.`],
+    'pragmatic-rct':[`In usual care for ${P}, a strategy of ${X} changed ${O} compared with ${C} (95% CI).`, `${X} works just as well under ideal conditions.`],
+    'cluster-rct':[`Clusters assigned to ${X} differed in ${O} from clusters assigned to ${C} (accounting for within-cluster correlation).`, `Every individual in the clusters benefited equally.`],
+    'crossover-rct':[`Within the same patients, ${O} differed between periods on ${X} and on ${C} (within-person difference with 95% CI).`, `The effect lasts after ${X} is stopped.`],
+    'ni-rct':[`${X} was not worse than ${C} on ${O} by more than the prespecified margin Δ (the CI bound stays within Δ).`, `${X} and ${C} are equivalent, or ${X} is better.`],
+    'test-rct':[`A strategy based on ${X} changed ${O} compared with a strategy based on ${C}.`, `The test is more accurate, so it helps patients.`],
+    dta:[`In ${P}, the test${S.E?' '+q(S.E):''} had a sensitivity of …% and a specificity of …% against ${S.C?q(S.C):'the reference standard'} (with 95% CIs).`, `Using this test improves patient outcomes.`],
+    'dx-cc':[`Between known cases and selected healthy controls, the test${S.E?' '+q(S.E):''} separated them with a sensitivity of … and a specificity of …; this likely overestimates accuracy in practice.`, `The test is just as accurate in suspected patients.`],
+    inception:[`From disease onset in ${P}, …% had ${O} by … (absolute risk over time).`, `${E} causes ${O}.`],
+    'prog-factor':[`In ${P}, the factor${S.E?' '+q(S.E):''} was associated with ${O} independently of known predictors (adjusted hazard ratio with 95% CI, and its added value).`, `Changing this factor will change ${O}.`],
+    'pm-dev':[`In ${P}, the model predicted ${O} with discrimination and calibration measured by internal validation; it needs external validation.`, `The model is ready for clinical use.`],
+    'pm-val':[`In new patients, the model's discrimination for ${O} was … and its calibration … .`, `Using the model will improve patient outcomes.`],
+    qual:[`Participants described how ${S.E?`the experience of ${q(S.E)}`:'the experience'} shaped their lives (themes supported by quotes).`, `…% of ${P} feel this way.`],
+    'sr-ma':[`Across … included studies, the pooled estimate for ${X} versus ${C} on ${O} was … (95% CI), with GRADE certainty … .`, `Pooling turns weak studies into strong evidence.`],
+    scoping:[`The literature contains … studies of these types: …; the gaps are … .`, `The evidence suggests ${X} is effective.`],
+    'mm-conv':[`The numbers and the interviews were analysed separately, then merged: where they agree and where they differ.`, `The interviews prove the numbers.`],
+    'mm-expl':[`The numbers showed a pattern, and the follow-up interviews explained why.`, `The interviews prove the numbers.`],
+    'mm-explor':[`Interviews defined the concepts, from which a tool was built and then tested quantitatively.`, `The tool is valid because participants said so.`],
+  };
+  const FAM = {prevalence:'prev', 'cohort-pro':'cohort', 'cohort-retro':'cohort', 'case-control':'cc', 'nested-cc':'cc', 'case-crossover':'self', sccs:'self', 'cross-analytic':'cross',
+    phenom:'qual', grounded:'qual', ethno:'qual', 'qual-desc':'qual'};
+  const id = d.id;
+  const r = T[id] || T[FAM[id]] || T.cohort;
+  const cap = x => ar ? x : x.charAt(0).toUpperCase() + x.slice(1);
+  return { yes:cap(r[0]), no:cap(r[1]) };
 }
+
+/* ---------- one methods sentence, per design family ---------- */
 function methodsLine(d, S, lang){
-  const df = DEF[lang]; const [E0,C0] = df[d.line] || df.aet;
-  const lc = v => lang === 'en' ? v.charAt(0).toLowerCase() + v.slice(1) : v;
-  const P = S.P || lc(df.P), E = S.E || lc(E0), C = S.C || lc(C0), O = S.O || lc(df.O);
-  if (d.line === 'dx' && d.k === 'acc') return lang === 'ar' ? `${d.n.ar} لدى ${P}: ${E} مقابل ${C} في كشف ${O}. يُكتب وفق ${d.g}.` : `A ${d.n.en.toLowerCase()} in ${P}: ${E} against ${C} for detecting ${O}. Reported with ${d.g}.`;
-  return lang === 'ar' ? `${d.n.ar} لدى ${P}، تقارن ${E} ب${C}، والنتيجة الأولية ${O}. يُكتب وفق ${d.g}.`
-                       : `A ${d.n.en.toLowerCase()} of ${P}, comparing ${E} with ${C}; primary outcome ${O}. Reported with ${d.g}.`;
+  const ar = lang === 'ar', q = v => ar ? `«${v}»` : `“${v}”`;
+  const B = (v, en, a) => v ? (ar ? q(v) : (en === 'population' ? v : q(v))) : (ar ? `[${a}]` : `[${en}]`);
+  const lab = {dx:[['index test','الاختبار المدروس'],['reference standard','المعيار المرجعي'],['target condition','الحالة المستهدفة']], ther:[['intervention','التدخل'],['comparator','المقارنة'],['outcome','النتيجة']]}[d.line] || [['exposure','التعرّض'],['comparison','المقارنة'],['outcome','النتيجة']];
+  const P = B(S.P,'population','المجتمع'), E = B(S.E,...lab[0]), C = B(S.C,...lab[1]), O = B(S.O,...lab[2]);
+  const id = d.id;
+  const name = ar ? d.n.ar : d.n.en, g = d.g;
+  const fam = ['case-control','nested-cc'].includes(id) ? 'cc' : ['case-crossover','sccs'].includes(id) ? 'self' : d.line === 'qual' ? 'qual' : d.line === 'syn' ? 'syn' : d.line === 'mix' ? 'mix'
+    : d.line === 'dx' && d.k === 'acc' ? 'dx' : d.line === 'px' ? 'px' : d.line === 'desc' ? 'desc' : 'cmp';
+  const T = ar ? {
+    cc:`${name}: حالات لديها ${O} وشواهد من المجتمع نفسه الذي جاءت منه الحالات، ونقارن تعرّضهم السابق: ${E}.`,
+    self:`${name}: لدى أشخاص ظهرت لديهم ${O}، نقارن فترة الخطر بعد ${E} بفتراتهم الضابطة.`,
+    qual:`${name}: مقابلات مع ${P} مختارين بمعاينة هادفة حول ${E}، تُحلّل حتى التشبّع.`,
+    syn:`${name} للدراسات عن ${E} مقابل ${C} وأثره في ${O}، ببروتوكول مسجّل.`,
+    mix:`${name}: جزء كمي وجزء نوعي عن ${E}، بخطة دمج معلنة.`,
+    dx:`${name} لدى ${P}: ${E} مقابل ${C} في كشف ${O}.`,
+    px:`${name} لدى ${P}، للتنبؤ بـ${O} منذ نقطة بداية محددة.`,
+    desc:`${name} لدى ${P}، تصف ${O}.`,
+    cmp:`${name} لدى ${P}، تقارن ${E} مع ${C}، والنتيجة الأولية ${O}.`,
+  } : {
+    cc:`${name}: cases with ${O} and controls drawn from the same source population as the cases, comparing their earlier exposure to ${E}.`,
+    self:`${name}: in people who had ${O}, the risk window after ${E} is compared with their own control periods.`,
+    qual:`${name}: purposively sampled interviews with ${P} about ${E}, analysed to saturation.`,
+    syn:`${name} of studies of ${E} versus ${C} on ${O}, with a registered protocol.`,
+    mix:`${name}: a quantitative and a qualitative strand on ${E}, with a stated plan for integration.`,
+    dx:`${name} in ${P}: ${E} against ${C} for detecting ${O}.`,
+    px:`${name} in ${P}, predicting ${O} from a defined time zero.`,
+    desc:`${name} in ${P}, describing ${O}.`,
+    cmp:`${name} in ${P}, comparing ${E} with ${C}; primary outcome ${O}.`,
+  };
+  return T[fam] + (g && g !== '—' && !/^—/.test(g) ? (ar ? ` يُكتب وفق ${g}.` : ` Reported with ${g}.`) : '');
 }
 
 return { detect, extract, blueprint, sentences, methodsLine, DEF };

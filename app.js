@@ -364,11 +364,13 @@ function renderSources(){ $('#src').innerHTML = SRC_KEYS.map(k => `<li id="src-$
 const VIEWS = ['build','navigate','atlas','practice','glossary','sources'];
 function route(){
   let h = location.hash.slice(1) || 'build', target = null;
+  if (h === 'build' || h.startsWith('build/')){ const sub = h.slice(6); h = 'build'; window.BUILD && BUILD.route(sub); }
   if (h.startsWith('src-')){ target = h; h = 'sources'; }
   if (h.startsWith('term-')){ target = h; h = 'glossary'; gQ=''; $('#glo-q').value=''; renderGlossary(); }
   if (h.startsWith('design-')){ const id = h.slice(7); h = 'atlas'; if (D[id]) setTimeout(() => openDesign(id), 0); }
   if (!VIEWS.includes(h)) h = 'build';
   VIEWS.forEach(v => $('#v-'+v).classList.toggle('on', v === h));
+  if (h === 'navigate'){ renderSlots(); renderNav(); renderMap(); }
   const learnV = ['atlas','practice','glossary','sources'];
   document.querySelectorAll('nav a').forEach(a => { if (a.dataset.v === h || (a.dataset.v === 'atlas' && learnV.includes(h))) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   document.querySelectorAll('[data-sub] a').forEach(a => { if (a.dataset.v === h) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
@@ -383,11 +385,12 @@ function applyLang(){
   $('#nav').innerHTML = [['build', lang==='ar'?'ابنِ بحثك':'Build'], ['atlas', lang==='ar'?'تعلّم':'Learn']].map(([v,n]) => `<a href="#${v}" data-v="${v}">${n}</a>`).join('');
   document.querySelectorAll('[data-sub]').forEach(el => el.innerHTML = ['atlas','practice','glossary','sources'].map((v,i) => `<a href="#${v}" data-v="${v}">${[t('nav')[1],t('nav')[2],t('nav')[3],t('nav')[4]][i]}</a>`).join(''));
   window.BUILD && BUILD.setLang(lang);
-  $('#lang').textContent = t('lang');
+  $('#lang').textContent = lang === 'ar' ? 'EN' : 'ع'; $('#lang').setAttribute('aria-label', t('lang'));
+  const bt = $('#brandt'); if (bt) bt.innerHTML = lang === 'ar' ? '<b>المراجِع الثاني</b><small><span class="en">Reviewer 2</span> · The Tract</small>' : '<b>Reviewer 2</b><small>المراجِع الثاني · The Tract</small>';
   $('#qtext').placeholder = t('askP'); $('#qtext').value = qtext;
   $('#exs').innerHTML = t('exs').map(x => `<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('');
-  renderSlots();
-  renderNav(); renderMap(); renderAtlas(); renderPracticeFilters(); renderPractice(); renderGlossary(); renderSources(); route();
+  if (location.hash === '#navigate'){ renderSlots(); renderNav(); renderMap(); }
+  renderAtlas(); renderPracticeFilters(); renderPractice(); renderGlossary(); renderSources(); route();
 }
 
 const dlg = $('#dlg');

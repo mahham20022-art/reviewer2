@@ -6,7 +6,7 @@ const {D} = window.MJ;
 /* ---------- 1. which design does the text describe? (first match wins; order matters) ---------- */
 const DESIGNS = [
   ['sr-ma',        /systematic review|meta-?analys|مراجعة منهجية|تحليل تلوي/i],
-  ['scoping',      /scoping review|مراجعة استكشافية|مراجعة نطاقية/i],
+  ['scoping',      /scoping review|مراجعة نطاقية|مراجعة استكشافية/i],
   ['mm-conv',      /mixed[- ]methods?|منهج مختلط/i],
   ['tte',          /target trial/i],
   ['ni-rct',       /non-?inferiority|عدم الدونية/i],
@@ -23,15 +23,23 @@ const DESIGNS = [
   ['its',          /interrupted time[- ]series|سلاسل زمنية متقطعة/i],
   ['cba',          /difference[- ]in[- ]differences|controlled before[- ]and[- ]after/i],
   ['before-after', /before[- ]and[- ]after|pre[- ]post|pre- and post-|قبل وبعد/i],
-  ['ecological',   /ecologic(al)? (study|analysis)|دراسة بيئية/i],
-  ['cohort-pro',   /prospective (cohort|observational|study)|prospectively (followed|enrolled|recruited)|أترابية استباقية|استباقية/i],
+  ['ecological',   /ecologic(al)? (study|analysis)|دراسة إيكولوجية|دراسة بيئية/i],
+  ['cohort-pro',   /prospective (cohort|observational|study)|prospectively (followed|enrolled|recruited)|أترابية استقبالية|استقبالية|استباقية/i],
   ['cohort-retro', /retrospective|chart review|medical records were reviewed|registry[- ]based cohort|\bcohort\b|استرجاعية|أترابية/i],
   ['qual-desc',    /qualitative|semi-structured interview|focus group|thematic analysis|grounded theory|phenomenolog|نوعية|مقابلات شبه منظمة|مجموعات نقاش|تحليل موضوعي/i],
   ['survey',       /questionnaire|\bsurvey\b|استبانة|استبيان|مسح/i],
   ['cross-analytic',/cross[- ]sectional|مقطعية/i],
   ['case-series',  /case series|we (report|describe|present) (\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen) (patients|cases)|سلسلة حالات/i],
+  ['obs',          /observational (study|cohort|analysis|data)|registry|database study|real[- ]world|دراسة رصدية|بيانات رصدية/i],
   ['case-report',  /case report|we (report|present|describe) (a|an) (\d+-year-old|patient|case|rare)|تقرير حالة|نعرض حالة/i],
 ];
+/* a design the text names only loosely, or a synthesis, gets the claim ceiling of what it actually rests on */
+function ceiling(d, text){
+  if (!d) return {lvl:3, k:null};
+  if (d === 'obs') return {lvl:3, k:null};
+  if (d === 'sr-ma') return /randomi[sz]ed|\bRCTs?\b|معشّ?اة/i.test(text) && !/observational|cohort|رصدية|أترابية/i.test(text) ? {lvl:4, k:null} : {lvl:3, k:null};
+  return {lvl: D[d]?.lvl || 0, k: D[d]?.k || null};
+}
 function detectDesign(text){
   for (const [id, re] of DESIGNS){ const m = text.match(re); if (m) return {id, hit:m[0]}; }
   return null;
@@ -42,9 +50,9 @@ const GUIDE = id => ({rct:'consort','cluster-rct':'consort','crossover-rct':'con
 
 /* ---------- 2. wording rules ---------- */
 const W = (en, ar) => ({en, ar});
-const CAUSAL = /\b(causes?|caused|causing|leads? to|led to|results? in|resulted in|is responsible for|was responsible for|due to)\b|يسبب|تسبب|يؤدي إلى|تؤدي إلى|أدى إلى|أدت إلى|بسبب/gi;
-const EFFECT = /\b(effects? of|impacts? of|influences? of|reduces|improves|prevents|protects against|protective (?:effect|against)|(?:increases|decreases|lowers) the risk|(?:reduced|improved|lowered|decreased|increased) (?:the )?(?:risk|mortality|incidence|rates?|odds|length of stay|need for)|will (?:prevent|reduce|improve|lower|decrease))\b|يقلل|يقلّل|يحسّن|يحسن من|يمنع|يحمي|أثر|تأثير/gi;
-const CERTAIN = /\b(proves?|proved|proven|proof|demonstrates? that|demonstrated that|confirms? that|confirmed that|establish(?:es|ed) that|definitively|clearly shows?)\b|يثبت|تثبت|أثبت|أثبتت|يؤكد أن|أكدت أن|بشكل قاطع/gi;
+const CAUSAL = /(?<![-\w])(?:causes?(?![-\w])|caused|causing|causal (?:role|effect|link)|leads? to|led to|results? in|resulted in|is responsible for|was responsible for|contributes? to|contributed to)\b|يسبّ?ب|تسبّ?ب|يؤدي إلى|تؤدي إلى|أدى إلى|أدت إلى|يساهم في|ساهم في|تساهم في/gi;
+const EFFECT = /\b(effects? of|impacts? of|influences? of|reduces|reduced(?= (?:the )?(?:risk|mortality|incidence|disability|rates?|odds|length of stay|need for))|improves|improved(?= (?:the )?(?:outcome|survival|mortality|function))|prevents?|prevented|protects against|protective (?:effect|against)|(?:increases|decreases|lowers) the risk|will (?:prevent|reduce|improve|lower|decrease))\b|يقلّ?ل|قلّ?ل من|يحسّ?ن|حسّ?ن من|يمنع|منع|يحمي|(?<!حجم )(?<!حجم ال)تأثير(?! حجم)/gi;
+const CERTAIN = /\b(proven|proved|proves|prove|proof|demonstrates? that|demonstrated that|confirms? that|confirmed that|establish(?:es|ed) that|definitively|clearly shows?)\b|أثبتت|أثبت|يثبت|تثبت|يؤكد أن|أكدت أن|بشكل قاطع/gi;
 const GENERAL = /\b(all patients|every patient|in all (?:residents|patients|adults|children)|universally|the general population|worldwide|in general)\b|جميع المرضى|كل المرضى|بشكل عام|في كل مكان/gi;
 const SPIN = /\b(trend(?:ed)? towards? (?:statistical )?significance|marginally significant|nearly significant|approach(?:ed|ing) (?:statistical )?significance|borderline significan\w*)\b|اقترب من الدلالة|دلالة حدّية/gi;
 const P000 = /\bp\s*[=<]\s*0?\.000\b/gi;
@@ -56,25 +64,26 @@ const PCT = /\b\d+(?:\.\d+)?\s?%|\bmajority of (?:participants|respondents)\b/gi
 
 const RW = { // safe rewrites for single words/phrases
   'causes':'is associated with','cause':'are associated with','caused':'was associated with','causing':'associated with','leads to':'is associated with','lead to':'are associated with','led to':'was associated with',
-  'results in':'is associated with','resulted in':'was associated with','is responsible for':'is associated with','was responsible for':'was associated with','due to':'associated with',
-  'reduces':'is associated with lower','improves':'is associated with better','prevents':'is associated with fewer','effect of':'association of','effects of':'associations of','impact of':'association of',
+  'results in':'is associated with','resulted in':'was associated with','is responsible for':'is associated with','was responsible for':'was associated with',
+  'contributes to':'is associated with','contribute to':'are associated with','contributed to':'was associated with',
+  'reduces':'is associated with lower','improves':'is associated with better','prevents':'is associated with fewer','prevented':'was associated with fewer','prevent':'are associated with fewer','effect of':'association of','effects of':'associations of','impact of':'association of',
   'proves':'suggests','prove':'suggest','proved':'suggested','proven':'suggested','demonstrates that':'suggests that','demonstrated that':'suggested that','confirms that':'supports that','confirmed that':'supported that','definitively':'','clearly shows':'suggests',
   'all patients':'patients like those studied','every patient':'patients like those studied','universally':'in this population','the general population':'populations like the one studied',
-  'يسبب':'يرتبط ب','تسبب':'ترتبط ب','يؤدي إلى':'يرتبط ب','أدى إلى':'ارتبط ب','يثبت':'يشير إلى','تثبت':'تشير إلى','أثبت':'أشار إلى','أثبتت':'أشارت إلى','جميع المرضى':'المرضى المشابهين لمن دُرسوا',
+  'يسبب':'يرتبط ب','تسبب':'ترتبط ب','يؤدي إلى':'يرتبط ب','أدى إلى':'ارتبط ب','يثبت':'يشير إلى','تثبت':'تشير إلى','أثبت':'أشار إلى','أثبتت':'أشارت إلى','يساهم في':'يرتبط ب','ساهم في':'ارتبط ب','جميع المرضى':'المرضى المشابهين لمن دُرسوا',
 };
 const rw = s => { const k = s.toLowerCase(); return k in RW ? RW[k] : null; };
 
-function rules(d){
-  const lvl = d ? (D[d].lvl || 0) : 0, k = d ? D[d].k : null;
-  const obs = lvl > 0 && lvl <= 3, weak = lvl > 0 && lvl <= 2;
+function rules(d, text){
+  const {lvl, k} = ceiling(d, text);
+  const weak = lvl > 0 && lvl <= 2, cohortish = ['cohort-retro','cohort-pro','inception','registry','obs','case-control','nested-cc','prog-factor'].includes(d);
   const R = [];
-  R.push({re:CAUSAL, on: lvl < 4, sev: (weak || k) ? 'major' : 'minor', src:['hernan-cword','haber'],
+  R.push({re:CAUSAL, on: lvl < 4, sev:'major', src:['hernan-cword','haber'],
     t: W('Causal language','لغة سببية'),
     w: weak || k ? W('This design cannot support a causal claim. Describe what you observed.','هذا التصميم لا يدعم ادعاءً سببياً. صف ما رصدته.')
                  : W('Observational data: say “associated with”, or state your causal question and its assumptions (confounders, a causal diagram) explicitly.','بيانات رصدية: قل «ارتبط بـ»، أو صرّح بسؤالك السببي وافتراضاته (العوامل المربكة، رسم سببي).')});
-  R.push({re:EFFECT, on: lvl < 4 && !['its','tte','cba'].includes(d), sev: weak || d==='case-series' || d==='case-report' ? 'major' : 'minor', src:['haber','gs-bias'],
+  R.push({re:EFFECT, on: lvl < 4 && !['its','tte','cba'].includes(d), sev: weak || k || d==='case-series' || d==='case-report' ? 'major' : 'verb', src:['haber','gs-bias'],
     t: W('Effect wording','صياغة تدل على أثر'),
-    w: W('“Reduced”, “improved”, “effect of” imply the exposure changed the outcome. Without randomisation, write the association.','«قلّل» و«حسّن» و«أثر» توحي بأن التعرّض غيّر النتيجة. دون تعشية، اكتب الارتباط.')});
+    w: W('“Reduced”, “improved”, “effect of” imply the exposure changed the outcome. Without randomisation, write the association.','«قلّل» و«حسّن» و«أثر» توحي بأن التعرّض غيّر النتيجة. دون توزيع عشوائي، اكتب الارتباط.')});
   R.push({re:CERTAIN, on:true, sev: lvl < 4 ? 'major' : 'minor', src:['boutron'],
     t: W('Overstated certainty','يقين مبالغ فيه'),
     w: W('One study rarely proves anything. “Suggests” or “supports” is accurate; reviewers read “proves” as spin.','نادراً ما تثبت دراسة واحدة شيئاً. «يشير» أو «يدعم» أدق؛ ويقرأ المراجعون «يثبت» على أنها مبالغة.')});
@@ -87,9 +96,11 @@ function rules(d){
   R.push({re:P000, on:true, sev:'minor', src:['asa'],
     t: W('p = 0.000','p = 0.000'),
     w: W('A p-value is never zero. Write p < 0.001, with the effect size and its CI.','القيمة الاحتمالية لا تساوي صفراً أبداً. اكتب p < 0.001 مع حجم الأثر وفاصل الثقة.')});
-  R.push({re:EFFECTIVE, on: ['case-series','case-report','before-after','cross-analytic','survey','cohort-retro','cohort-pro'].includes(d), sev:'major', src:['gs-desc','boutron'],
+  R.push({re:EFFECTIVE, on: ['case-series','case-report','before-after','cross-analytic','survey','cohort-retro','cohort-pro','obs','registry','dta','dx-cc'].includes(d), sev:'major', src:['gs-desc','boutron'],
     t: W('Efficacy or safety claim','ادعاء فعالية أو أمان'),
-    w: W('Efficacy and safety need a comparison group and enough patients for rare harms. Describe outcomes after treatment instead.','الفعالية والأمان يحتاجان مجموعة مقارنة وعدداً كافياً لرصد الأضرار النادرة. صف النتائج بعد العلاج بدلاً من ذلك.')});
+    w: cohortish ? W('Your groups chose (or were given) treatment for reasons that also affect the outcome: confounding by indication. Report the adjusted association, not efficacy.','اختار المرضى (أو أطباؤهم) العلاج لأسباب تؤثر أيضاً في النتيجة: إرباك الاستطباب. اكتب الارتباط المعدّل، لا الفعالية.')
+     : ['dta','dx-cc'].includes(d) ? W('Accuracy is not effectiveness. Report sensitivity and specificity with CIs; benefit to patients needs a test-treatment trial.','الدقة ليست فعالية. اكتب الحساسية والنوعية مع فواصل الثقة؛ فائدة المريض تحتاج تجربة استراتيجية اختبار وعلاج.')
+     : W('Efficacy and safety need a comparison group and enough patients for rare harms. Describe outcomes after treatment instead.','الفعالية والأمان يحتاجان مجموعة مقارنة وعدداً كافياً لرصد الأضرار النادرة. صف النتائج بعد العلاج بدلاً من ذلك.')});
   R.push({re:READY, on: ['pm-dev','dta','dx-cc','pm-val','prog-factor'].includes(d), sev:'major', src:['tripod','steyerberg'],
     t: W('Readiness claim without the evidence','ادعاء الجاهزية دون دليله'),
     w: d === 'pm-dev' ? W('A model is not ready for practice until it is externally validated, with calibration reported. Improving outcomes needs an impact study.','لا يكون النموذج جاهزاً للممارسة قبل التحقق الخارجي مع تقرير المعايرة. وتحسين النتائج يحتاج دراسة أثر.')
@@ -111,8 +122,8 @@ const I = (en, ar, re) => ({n:{en, ar}, re});
 const CHECK = {
  strobe:{name:'STROBE', src:'strobe', items:[
   I('Setting and dates','البيئة والتواريخ',/\b(19|20)\d\d\b|بين عامي|خلال الفترة/i),
-  I('Eligibility criteria','معايير الأهلية',/inclusion|exclusion|eligib|included (patients|adults|participants)|معايير (الإدراج|الاستبعاد)|شمل/i),
-  I('Confounders and adjustment','العوامل المربكة والتعديل',/adjust|confound|multivariable|multivariate|propensity|regression|معدّل|العوامل المربكة|انحدار/i),
+  I('Eligibility criteria','معايير الأهلية',/inclusion|exclusion|eligib|included (patients|adults|participants)|excluded|معايير (الإدراج|الاستبعاد)|شمل|استُ?بعد/i),
+  I('Confounders and adjustment','العوامل المربكة والتعديل',/adjust|confound|multivariable|multivariate|propensity|regression|معدّل|مربكة|التعديل|انحدار/i),
   I('Missing data','البيانات المفقودة',/missing|imputation|complete[- ]case|البيانات المفقودة/i),
   I('Study size','حجم الدراسة',/sample size|power calculation|\bpower\b|حجم العينة/i),
   I('Effect estimate with 95% CI','تقدير الأثر مع فاصل ثقة 95%',/95\s?%\s?(CI|confidence)|confidence interval|فاصل الثقة/i),
@@ -120,10 +131,10 @@ const CHECK = {
   I('Ethics approval','الموافقة الأخلاقية',/ethic|IRB|institutional review|consent|لجنة الأخلاقيات|موافقة/i)]},
  consort:{name:'CONSORT', src:'consort', items:[
   I('Trial registration','تسجيل التجربة',/NCT\d+|ISRCTN|registered|registration|clinicaltrials|مسجلة/i),
-  I('Sequence generation','توليد التسلسل العشوائي',/computer[- ]generated|block|stratified|random(i[sz]ation)? (sequence|list)|permuted/i),
-  I('Allocation concealment','إخفاء التخصيص',/conceal|sealed|opaque|central(?:ised|ized)? (randomi|allocation)|إخفاء التخصيص/i),
-  I('Blinding','التعمية',/blind|mask|تعمية/i),
-  I('Primary outcome defined','النتيجة الأولية محددة',/primary (outcome|end ?point)|النتيجة الأولية/i),
+  I('Sequence generation','توليد التسلسل العشوائي',/computer[- ]generated|block|stratified|random(i[sz]ation)? (sequence|list)|permuted|حاسوبي|قائمة عشوائية|كتل|طبقي/i),
+  I('Allocation concealment','إخفاء التخصيص',/conceal|sealed|opaque|central(?:ised|ized|ly)?[\w -]{0,20}(randomi|allocation)|web[- ]based (randomi|allocation)|إخفاء التخصيص/i),
+  I('Blinding','التعمية',/blind|mask|open[- ]label|تعمية|معمّاة|مفتوحة/i),
+  I('Primary outcome defined','النتيجة الأولية محددة',/primary (outcome|end ?point)|النتيجة الأولية|النتيجة الرئيسية/i),
   I('Sample size calculation','حساب حجم العينة',/sample size|\bpower\b|حجم العينة/i),
   I('Intention-to-treat','التحليل حسب نية العلاج',/intention[- ]to[- ]treat|\bITT\b|نية العلاج/i),
   I('Harms','الأضرار',/adverse|harm|safety|الأعراض الجانبية|الأضرار/i),
@@ -178,10 +189,13 @@ function analyze(text, override){
   const det = detectDesign(text);
   const design = override || det?.id || null;
   const found = [];
-  if (design) for (const r of rules(design)){
+  for (const r of rules(design, text)){
     if (!r.on) continue;
     r.re.lastIndex = 0; let m;
-    while ((m = r.re.exec(text))){ found.push({sev:r.sev, s:m.index, e:m.index+m[0].length, hit:m[0], t:r.t, w:r.w, src:r.src, fix:rw(m[0])}); if (found.length > 60) break; }
+    while ((m = r.re.exec(text))){
+      if (r.re === EFFECT && /(?:associated with|association with|ارتبط|يرتبط|ارتباط)[^.؛;]{0,25}$/i.test(text.slice(Math.max(0, m.index - 45), m.index))) continue;
+      const sev = r.sev === 'verb' ? (/^(effects?|impacts?|influences?) of$|تأثير/i.test(m[0]) ? 'minor' : 'major') : r.sev;
+      found.push({sev, s:m.index, e:m.index+m[0].length, hit:m[0], t:r.t, w:r.w, src:r.src, fix:rw(m[0])}); if (found.length > 60) break; }
   }
   // significance without CI, anywhere
   if (/significan|دال(ة)? إحصائي/i.test(text) && !/95\s?%\s?(CI|confidence)|confidence interval|\bCI\b|فاصل الثقة/i.test(text))
