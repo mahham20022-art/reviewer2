@@ -25,13 +25,13 @@ const LEARN = {
 /* steps: lens, question, options (next step or design) */
 const S = {
  P0:{lens:'purpose', q:W('What do you want to know?','ماذا تريد أن تعرف؟'), o:[
-  {k:'explore', t:W('What is going on here?','ما الذي يحدث هنا؟'), x:W('Why do some people still choose the horse?','لماذا ما زال بعض الناس يختارون الحصان؟'), next:'D1'},
-  {k:'describe',t:W('How common is it, and in whom?','ما مدى شيوعه، ولدى من؟'), x:W('How many people ride horses to hospital?','كم شخصاً يذهب إلى المستشفى بالحصان؟'), next:'D2'},
-  {k:'explain', t:W('Why does it happen? What is it linked to?','لماذا يحدث؟ وبمَ يرتبط؟'), x:W('Do taxi riders arrive in better shape?','هل يصل راكبو التاكسي بحال أفضل؟'), next:'I1'},
-  {k:'evaluate',t:W('Did something we tried work?','هل نجح شيء جرّبناه؟'), x:W('If we send taxis, do people arrive better?','إن أرسلنا تاكسياً، هل يصل الناس بحال أفضل؟'), next:'I2'},
-  {k:'test',    t:W('Is a test accurate?','هل اختبارٌ ما دقيق؟'), x:W('Does a quick roadside check spot who is unwell?','هل يكشف فحص سريع على الطريق من هو مريض؟'), next:'T6'},
-  {k:'predict', t:W('Who will do well, and who will not?','من سيتحسّن، ومن لن يتحسّن؟'), x:W('Which travellers will arrive unwell?','أي المسافرين سيصلون متعبين؟'), next:'T7'},
-  {k:'review',  t:W('What do studies already say?','ماذا تقول الدراسات السابقة؟'), x:W('All published studies on transport and arrival','كل الدراسات المنشورة عن وسيلة النقل وحالة الوصول'), next:'R1'}]},
+  {k:'explore', t:W('What is going on here?','ما الذي يحدث هنا؟'), x:W('Why do some people with stroke symptoms come by private car instead of calling an ambulance?','لماذا يأتي بعض من لديهم أعراض سكتة بسيارة خاصة بدل طلب الإسعاف؟'), next:'D1'},
+  {k:'describe',t:W('How common is it, and in whom?','ما مدى شيوعه، ولدى من؟'), x:W('What proportion of stroke patients arrive by ambulance?','ما نسبة مرضى السكتة الذين يصلون بالإسعاف؟'), next:'D2'},
+  {k:'explain', t:W('Why does it happen? What is it linked to?','لماذا يحدث؟ وبمَ يرتبط؟'), x:W('Do patients who arrive by ambulance receive thrombolysis faster?','هل يتلقّى القادمون بالإسعاف علاج الإذابة أسرع؟'), next:'I1'},
+  {k:'evaluate',t:W('Did something we tried work?','هل نجح شيء جرّبناه؟'), x:W('Did paramedic pre-alert to the hospital shorten door-to-needle time?','هل قصّر الإنذار المسبق من المسعفين زمن الوصول إلى العلاج؟'), next:'I2'},
+  {k:'test',    t:W('Is a test accurate?','هل اختبارٌ ما دقيق؟'), x:W('Does a paramedic stroke scale identify large-vessel occlusion?','هل يكشف مقياس السكتة لدى المسعفين انسداد الأوعية الكبيرة؟'), next:'T6'},
+  {k:'predict', t:W('Who will do well, and who will not?','من سيتحسّن، ومن لن يتحسّن؟'), x:W('Which stroke patients will be independent at 90 days?','أي مرضى السكتة سيستقلّون بأنفسهم بعد 90 يوماً؟'), next:'T7'},
+  {k:'review',  t:W('What do studies already say?','ماذا تقول الدراسات السابقة؟'), x:W('All published studies on ambulance pre-notification in stroke','كل الدراسات المنشورة عن الإنذار المسبق بالإسعاف في السكتة'), next:'R1'}]},
  D1:{lens:'data', q:W('Do you need numbers or meanings?','هل تحتاج أرقاماً أم معاني؟'), o:[
   {t:W('Meanings: how people see and live it','معاني: كيف يرى الناس الأمر ويعيشونه'), x:W('Interviews, observation','مقابلات، ملاحظة'), next:'D3'},
   {t:W('Both, linked on purpose','الاثنان معاً، مربوطان عن قصد'), x:W('A survey finds it, interviews explain it','استبانة تكشف، ومقابلات تفسّر'), next:'D4'},
@@ -52,7 +52,7 @@ const S = {
   {t:W('Both at the same time, then compared','الاثنان معاً، ثم يُقارَنان'), d:'mm-conv'},
   {t:W('Numbers first, interviews to explain them','الأرقام أولاً، ثم مقابلات تفسّرها'), d:'mm-expl'},
   {t:W('Interviews first, to build a tool you then test','المقابلات أولاً، لبناء أداة تختبرها بعدها'), d:'mm-explor'}]},
- I1:{lens:'intervention', q:W('Could you decide who gets the exposure yourself?','هل يمكنك أنت أن تقرّر من يتعرّض؟'), h:W('Ethically and practically. You cannot assign smoking, or a horse ride that already happened.','أخلاقياً وعملياً. لا يمكنك أن توزّع التدخين، ولا رحلة حصان حدثت بالفعل.'), o:[
+ I1:{lens:'intervention', q:W('Could you decide who gets the exposure yourself?','هل يمكنك أنت أن تقرّر من يتعرّض؟'), h:W('Ethically and practically. You cannot assign smoking, or how a patient chose to reach hospital last year.','أخلاقياً وعملياً. لا يمكنك أن توزّع التدخين، ولا الطريقة التي اختارها مريض للوصول العام الماضي.'), o:[
   {t:W('Yes, I could hand it out','نعم، أستطيع توزيعه'), next:'I2'},
   {t:W('No: life, the patient or the doctor decided','لا: الحياة أو المريض أو الطبيب قرّر'), next:'T1'}]},
  I2:{lens:'intervention', q:W('Will you decide who gets it?','هل ستقرّر أنت من يحصل عليه؟'), o:[
@@ -72,11 +72,11 @@ const S = {
   {t:W('Show a cheaper option is not worse','إثبات أن الخيار الأرخص ليس أسوأ'), d:'ni-rct'},
   {t:W('Everyday practice, real patients','الممارسة اليومية، مرضى حقيقيون'), d:'pragmatic-rct'}]},
  T1:{lens:'time', q:W('Where do you start from?','من أين تبدأ؟'), h:W('What do you sample on: the exposure, or the outcome?','على أي أساس تختار المشاركين: التعرّض أم النتيجة؟'), o:[
-  {t:W('From the exposure, then follow forward','من التعرّض، ثم أتابع إلى الأمام'), x:W('Taxi riders and horse riders, then see who arrives well','راكبو التاكسي وراكبو الحصان، ثم من يصل بخير'), next:'T2'},
-  {t:W('From the outcome, then look back','من النتيجة، ثم أنظر إلى الوراء'), x:W('People who arrived unwell, and people who did not','من وصلوا متعبين، ومن لم يصلوا كذلك'), next:'T3'},
-  {t:W('Both at once, in one snapshot','الاثنان معاً، في لقطة واحدة'), x:W('Ask today how they came and how they feel','نسأل اليوم كيف جاؤوا وكيف حالهم'), d:'cross-analytic'},
-  {t:W('Only group averages','متوسطات المجموعات فقط'), x:W('Cities with more taxis and their arrival rates','مدن فيها تاكسيات أكثر ومعدلات وصولها'), d:'ecological'},
-  {t:W('A dated exposure, then a defined risk window (hours to weeks)','تعرّض مؤرّخ، تليه فترة خطر محددة (ساعات إلى أسابيع)'), x:W('A bumpy ride in the hour before a faint; a fever in the days after a vaccine','رحلة وعرة في الساعة السابقة لإغماء؛ حمّى في الأيام التي تلي لقاحاً'), next:'T8'}]},
+  {t:W('From the exposure, then follow forward','من التعرّض، ثم أتابع إلى الأمام'), x:W('Ambulance and private-car arrivals, then compare their time to treatment','القادمون بالإسعاف والقادمون بسيارة خاصة، ثم نقارن زمن وصولهم إلى العلاج'), next:'T2'},
+  {t:W('From the outcome, then look back','من النتيجة، ثم أنظر إلى الوراء'), x:W('Patients treated late and patients treated on time, then how each arrived','مرضى عولجوا متأخرين وآخرون عولجوا في الوقت، ثم كيف وصل كلٌّ منهم'), next:'T3'},
+  {t:W('Both at once, in one snapshot','الاثنان معاً، في لقطة واحدة'), x:W('On one day, record how each patient arrived and how severe the stroke is','في يوم واحد، نسجّل كيف وصل كل مريض وشدة سكتته'), d:'cross-analytic'},
+  {t:W('Only group averages','متوسطات المجموعات فقط'), x:W('Regions with more ambulances per person, and their thrombolysis rates','مناطق فيها سيارات إسعاف أكثر لكل فرد، ومعدلات علاج الإذابة فيها'), d:'ecological'},
+  {t:W('A dated exposure, then a defined risk window (hours to weeks)','تعرّض مؤرّخ، تليه فترة خطر محددة (ساعات إلى أسابيع)'), x:W('Heavy exertion in the hour before a stroke; a fever in the days after a vaccine','مجهود شديد في الساعة السابقة لسكتة؛ حمّى في الأيام التي تلي لقاحاً'), next:'T8'}]},
  T2:{lens:'time', q:W('Is the follow-up already in records?','هل المتابعة موجودة في سجلات سابقة؟'), o:[
   {t:W('Yes: I will compare exposed and unexposed in past records','نعم: سأقارن المتعرّضين بغيرهم في سجلات سابقة'), d:'cohort-retro'},
   {t:W('Yes, and the exposure is a treatment whose effect I want','نعم، والتعرّض علاج أريد معرفة أثره'), x:W('Emulate the trial you would have run, from the records','حاكِ التجربة التي كنت ستجريها، من السجلات'), d:'tte'},

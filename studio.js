@@ -8,6 +8,7 @@ const RULES = [
   ['mix',  /(mixed method|and interview|then interview|both numbers|منهج مختلط|ثم (نقابل|مقابلات)|أرقام.*مقابل)/i],
   ['qual', /(experienc|lived|what is .* like|living with|perception|perceive|feel|meaning|how do .* (cope|understand|decide)|تجرب|يعيش|تعيش|معاناة|يشعر|تشعر|نظرة|فهم .* ل|كيف (يرى|ترى|يتخذ))/i],
   ['dx',   /(accura|sensitiv|specific|diagnos(e|tic)|detect|screening test|predictive value|دقة|حساسي|نوعية|تشخيص|كشف)/i],
+  ['aet',  /(\bwho\b.+\bthan\b|(الذين|اللواتي).+(ممن|من الذين))/i],
   ['ther', /(effect of|efficacy|effective|does .* (improve|reduce|shorten|prevent|lower)|treated with|treatment|therapy|intervention|programme|program|protocol|versus|vs\.?|compared with|يحسّ?ن|يقلل|يقصّ?ر|يمنع|علاج|تدخل|برنامج|مقابل|مقارنة)/i],
   ['px',   /(predict|prognos|who will|which .* will|valid(ate|ity)? .* score|score .* valid|risk score|score|outcome after|survival|recover(y)? after|مآل|تنبؤ|سيتعافى|من سي|البقاء|النتيجة بعد|مقياس)/i],
   ['desc', /(prevalen|how (many|common)|proportion|frequency|incidence of|characteristics|knowledge|attitude|practice|survey|انتشار|كم (عدد|نسبة|مريض)|نسبة|معدل حدوث|خصائص|معرفة|مواقف|ممارسات|استبيان)/i],
@@ -27,8 +28,12 @@ function extract(text){
     if (vb){ t = t.slice(0, m.index) + c.slice(vb.index); set('C', c.slice(0, vb.index)); m = null; } }
   if (m){ let c = m[1]; const pm = c.match(/\s+(?:in|among)\s+(.+)$/i); if (pm){ set('P', pm[1]); c = c.slice(0, pm.index); } set('C', c); t = t.slice(0, m.index); }
   if ((m = t.match(/^(.*)\s+(?:in|among|for)\s+([^,]{3,60})$/i)) && PEOPLE.test(m[2]) && !/\b(?:in|among|for)\b/i.test(m[2])){ set('P', m[2]); t = m[1]; }
-  if ((m = t.match(/^(?:the\s+)?(\w+(?:\s+\w+)?)\s+who\s+(.+?)\s+((?:\w+\s+)?(?:(?:in|a)\s+)*(?:better|worse|more|less|fewer|faster|slower|longer|shorter|higher|lower)\b.*?)\s+than\s+(?:those|people|patients|others)?\s*(?:who\s+)?(.+)$/i))){
-    if (!/^(people|those|persons?)$/i.test(m[1])) set('P', m[1]); set('E', m[2]); set('O', m[3]); set('C', m[4]); }
+  if ((m = t.match(/^(?:the\s+)?(\w+(?:\s+\w+)?)\s+who\s+(.+?)\s+than\s+(?:those|people|patients|others)?\s*(?:who\s+)?(.+)$/i))){
+    const w = m[2].split(/\s+/), CMP = /^(better|worse|more|less|fewer|faster|slower|sooner|earlier|later|longer|shorter|higher|lower)$/i;
+    const VERB = /^(arrive|receive|get|have|are|is|do|feel|recover|live|bleed|die|stay|need|show|develop|reach|go|come|survive|return|use|take|experience|report|score|walk|respond|wait|spend|undergo|achieve)s?$/i;
+    let c = -1; w.forEach((x,k) => { if (CMP.test(x)) c = k; });
+    if (c > 0){ let j = -1; for (let k = 1; k <= c; k++) if (VERB.test(w[k])){ j = k; break; } if (j < 0) j = Math.max(1, c - 1);
+      if (!/^(people|those|persons?)$/i.test(m[1])) set('P', m[1]); set('E', w.slice(0, j).join(' ')); set('O', w.slice(j).join(' ')); set('C', m[3]); } }
   else if ((m = t.match(/^(?:the\s+)?(\w+(?:\s+\w+)?)\s+who\s+(.+?)\s+(\w+\s+(?:more|less|better|worse|faster|slower|longer|more often|less often)\b.*)$/i))){
     if (!/^(people|those|persons?)$/i.test(m[1])) set('P', m[1]); set('E', m[2]); set('O', m[3]); }
   if ((m = t.match(/^(?:do|are|is)\s+(\w+(?:\s+\w+)?)\s+(?:treated with|taking|on|given|receiving|who (?:take|receive|get))\s+(.+?)\s+(?:have|has|get|show|experience)\s+(.+?)(?:\s+than\s+(?:those|patients|people)?\s*(?:treated with|taking|on|given|receiving|who (?:take|receive|get))?\s*(.+))?$/i))){
@@ -282,8 +287,8 @@ function sentences(d, S, lang){
     'case-report':[`لدى مريض واحد، ظهرت ${O} بعد ${E}؛ وهذه فرضية تستحق الاختبار.`, `هكذا يستجيب المرضى عموماً.`],
     'case-series':[`لدى … مرضى مختارين، ظهرت ${O} عند … منهم (أعداد، لا معدل عام)؛ وهذه فرضية تستحق الاختبار.`, `${X} فعّال، أو: تظهر ${O} لدى …٪ من المرضى.`],
     ecological:[`المناطق التي يكثر فيها ${E} كانت معدلات ${O} فيها أعلى.`, `الأفراد المتعرّضون تزيد لديهم ${O} (مغالطة إيكولوجية).`],
-    cross:[`لدى ${P}، كانت ${O} أكثر شيوعاً في ${gE} منها في ${gC}، في اللحظة نفسها.`, `${E} أدّى إلى ${O} (لا نعرف أيهما سبق الآخر).`],
-    cohort:[`لدى ${P}، كان خطر ${O} في ${gE} أعلى (أو أقل) منه في ${gC} (خطر نسبي معدّل مع فاصل ثقة 95٪)؛ ويبقى الإرباك غير المقيس ممكناً.`, `ثبت أن ${E} يسبّب ${O}.`],
+    cross:[`لدى ${P}، اختلفت ${O} بين ${gE} و${gC} عند قياسهما في اللحظة نفسها.`, `${E} أدّى إلى ${O} (لا نعرف أيهما سبق الآخر).`],
+    cohort:[`لدى ${P}، اختلفت ${O} بين ${gE} و${gC} (تقدير معدّل مع فاصل ثقة 95٪)؛ ويبقى الإرباك غير المقيس ممكناً.`, `ثبت أن ${E} يسبّب ${O}.`],
     cc:[`كانت نسبة ${E} بين الحالات (أصحاب ${O}) أعلى منها بين الشواهد (نسبة أرجحية معدّلة مع فاصل ثقة 95٪).`, `…٪ من المتعرّضين تصيبهم ${O} (هذا التصميم لا يقدّر الخطر المطلق).`],
     self:[`لدى الأشخاص أنفسهم، كانت ${O} أكثر في الفترة التي تلي ${E} منها في فتراتهم الضابطة (نسبة معدلات الحدوث مع فاصل ثقة 95٪).`, `المتعرّضون تزيد لديهم ${O} طوال حياتهم مقارنة بغيرهم.`],
     tte:[`بمحاكاة تجربة تقارن ${X} مع ${C} لدى ${P}، كان الأثر المقدّر على ${O} … (فاصل ثقة 95٪)، بشرط صحة الافتراضات المعلنة (لا إرباك غير مقيس).`, `هذه النتيجة تعادل تجربة معشّاة.`],
@@ -316,8 +321,8 @@ function sentences(d, S, lang){
     'case-report':[`In one patient, ${O} followed ${E}; a hypothesis worth testing.`, `This is how patients respond in general.`],
     'case-series':[`In … selected patients, ${O} occurred in … (counts, not a general rate); a hypothesis worth testing.`, `${X} is effective, or: ${O} occurs in …% of patients.`],
     ecological:[`Areas with more of ${E} had higher rates of ${O}.`, `Exposed individuals have more of ${O} (the ecological fallacy).`],
-    cross:[`In ${P}, ${O} was more common in ${gE} than in ${gC}, at the same moment.`, `${E} led to ${O} (which came first is unknown).`],
-    cohort:[`In ${P}, the risk of ${O} was higher (or lower) in ${gE} than in ${gC} (adjusted risk ratio with 95% CI); unmeasured confounding remains possible.`, `${E} is proven to cause ${O}.`],
+    cross:[`In ${P}, ${O} differed between ${gE} and ${gC}, measured at the same moment.`, `${E} led to ${O} (which came first is unknown).`],
+    cohort:[`In ${P}, ${O} differed between ${gE} and ${gC} (adjusted estimate with 95% CI); unmeasured confounding remains possible.`, `${E} is proven to cause ${O}.`],
     cc:[`Cases (people with ${O}) had ${E} more often than controls (adjusted odds ratio with 95% CI).`, `…% of exposed people develop ${O} (this design cannot estimate absolute risk).`],
     self:[`Within the same people, ${O} was more frequent in the window after ${E} than in their control periods (incidence rate ratio with 95% CI).`, `Exposed people have more of ${O} over their lifetime than others.`],
     tte:[`Emulating a trial of ${X} versus ${C} in ${P}, the estimated effect on ${O} was … (95% CI), if the stated assumptions hold (no unmeasured confounding).`, `This result is equivalent to a randomised trial.`],
