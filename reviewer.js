@@ -1,4 +1,4 @@
-/* Manhaj · Reviewer 2. A deterministic methodological screen of an abstract or methods section.
+/* Reviewer 2 · draft screen. A deterministic methodological screen of an abstract or methods section.
    It flags wording and missing reporting items; it does not judge the science itself. */
 window.RV = (() => {
 const {D} = window.MJ;

@@ -1,4 +1,4 @@
-/* Manhaj Studio · your question, drawn as a study. Deterministic: no AI, no network. */
+/* Reviewer 2 · studio · your question, drawn as a study. Deterministic: no AI, no network. */
 window.Studio = (() => {
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 

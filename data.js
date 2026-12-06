@@ -1,4 +1,4 @@
-/* Manhaj · content. Every design and term cites keys in SRC. Draft v0.9 — awaiting external methodological review. */
+/* Reviewer 2 · content. Every design and term cites keys in SRC. Draft v0.9 — awaiting external methodological review. */
 window.MJ = (() => {
 
 const LINES = [

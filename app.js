@@ -2,12 +2,12 @@
 const {LINES, D, NODES, G, S: SRC, P} = window.MJ;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const store = {get(k,d){try{const v=localStorage.getItem('manhaj.'+k);return v==null?d:JSON.parse(v)}catch{return d}}, set(k,v){try{localStorage.setItem('manhaj.'+k,JSON.stringify(v))}catch{}}};
+const store = {get(k,d){try{const v=localStorage.getItem('r2.'+k);return v==null?d:JSON.parse(v)}catch{return d}}, set(k,v){try{localStorage.setItem('r2.'+k,JSON.stringify(v))}catch{}}};
 
 const T = {
 ar:{askL:'اكتب سؤالك البحثي بكلماتك', askP:'مثال: هل يرفع النوم القليل خطر ارتفاع ضغط الدم لدى الأطباء المناوبين؟', exs:['هل يرفع التدخين خطر السكتة الدماغية؟','ما دقة التصوير الإرواوي في كشف انسداد الأوعية الكبيرة؟','هل يقصّر التحريك المبكر مدة البقاء في العناية المركزة مقارنة بالرعاية المعتادة؟','كيف تعيش الأمهات الشابات مع الصرع؟'], slotL:{P:'المجتمع',E:{aet:'التعرّض',ther:'التدخل',dx:'الاختبار',px:'المنبئ',desc:'الخاصية',qual:'الظاهرة',syn:'التدخل',mix:'التعرّض'},C:{dx:'المعيار المرجعي',def:'المقارنة'},O:{dx:'الحالة المستهدفة',def:'النتيجة'}}, auto:'مستخرج', detected:'تم التعرّف عليه من سؤالك', cvPick:'التصاميم التي ما زالت ممكنة', cvPickS:'أجب في اللوحة المجاورة لتضييقها، أو اضغط تصميماً لتعاينه', cvStart:'اكتب سؤالك أعلاه، وسيُرسم تصميم دراستك هنا', yourStudy:'دراستك', sYes:'يمكنك أن تكتب', sNo:'لا يمكنك أن تكتب', meth:'سطر المنهجية', allMap:'خريطة كل التصاميم (38)', reached:'وصلت إلى',
- brand:'منهج', tag:'من السؤال إلى التصميم', nav:['المسار','الأطلس','تدرّب','المصطلحات','المصادر'], lang:'English',
- h1:'اكتب سؤالك، وشاهد دراستك تُرسم', lede:'منهج يحوّل سؤالك البحثي إلى تصميم دراسة مرسوم بكلماتك أنت، ويكتب لك الاستنتاج الذي يسمح به التصميم والاستنتاج الذي لا يسمح به. كل قرار له مرجع منشور.',
+ brand:'المراجِع الثاني', tag:'من الفكرة إلى التصميم', nav:['المسار','الأطلس','تدرّب','المصطلحات','المصادر'], lang:'English',
+ h1:'اكتب سؤالك، وشاهد دراستك تُرسم', lede:'المراجِع الثاني يحوّل سؤالك البحثي إلى تصميم دراسة مرسوم بكلماتك أنت، ويكتب لك الاستنتاج الذي يسمح به التصميم والاستنتاج الذي لا يسمح به. كل قرار له مرجع منشور.',
  st:[['ابدأ من سؤالك','لا من اسم تصميم تحفظه.'],['اتبع الخط','كل إجابة تقلّص التصاميم الممكنة على الخريطة.'],['اخرج بتصميم مبرَّر','مع حدود استنتاجه ومراجعه، جاهزاً للنسخ.']], step:'الخطوة', of:'من', back:'رجوع', restart:'ابدأ من جديد', yourPath:'مسارك', more:n=>n?`بقي ${n} على الأكثر`:'الخطوة الأخيرة', left:n=>n===1?'تصميم واحد':n===2?'تصميمان ممكنان':`${n} ${n>10?'تصميماً':'تصاميم'} ما زالت ممكنة`, eg:'مثال', editHint:'اضغط أي خطوة لتغيير إجابتك', instead:'اختر بدلاً منه إذا', details:'التفاصيل والمراجع', showMap:'الخريطة', resumed:'أكملنا من حيث توقفت', review:'راجع أخطاءك', allRight:'لا أخطاء. أحسنت.', byType:'حسب النوع', correctIs:'الإجابة الصحيحة',
  mapH:'خريطة التصاميم', mapP:'كل خط نوع سؤال، وكل محطة تصميم. اضغط أي محطة لتقرأ عنها.', legCand:'ممكن', legHere:'تصميمك',
  result:'التصميم المقترح', ceil:'أقصى استنتاج يسمح به', rungs:['وصف','ارتباط','سببية بشروط','سببية'],
@@ -19,11 +19,11 @@ ar:{askL:'اكتب سؤالك البحثي بكلماتك', askP:'مثال: هل
  pAll:'الكل', pD:'اختر التصميم', pC:'افحص الاستنتاج', q:'سؤال', score:'النتيجة', next:'التالي', finish:'النتيجة النهائية', again:'أعد المحاولة', right:'صحيح.', wrong:'ليس تماماً.', best:'أفضل نتيجة سابقة', done:'أنهيت التدريب',
  gloH:'المصطلحات', gloL:'كل مصطلح بالعربية والإنجليزية، بتعريف دقيق ومرجع.', gloFind:'ابحث في المصطلحات',
  srcH:'المصادر', srcL:'كل قرار وتعريف في التطبيق يستند إلى أحد هذه المراجع.',
- status:'نسخة تجريبية · بانتظار مراجعة منهجية خارجية. أداة تعليمية، لا بديل عن مشرفك أو إحصائيك.', foot:'منهج · من The Tract. تعليمي، مجاني، ومراجعه كلها منشورة.',
+ status:'نسخة تجريبية · بانتظار مراجعة منهجية خارجية. أداة تعليمية، لا بديل عن مشرفك أو إحصائيك.', foot:'المراجِع الثاني · من The Tract. تعليمي، مجاني، ومراجعه كلها منشورة.',
  just:'مبرر اختيار التصميم', jQ:'نوع السؤال', jPath:'القرارات', jD:'التصميم', jCeil:'أقصى استنتاج', jCan:'يسمح', jCannot:'لا يسمح', jB:'مصادر الخطأ التي يجب معالجتها', jG:'دليل الإبلاغ', jS:'المراجع'},
 en:{askL:'Write your research question in your own words', askP:'e.g. Is short sleep associated with high blood pressure in on-call doctors?', exs:['Does smoking raise the risk of stroke?','How accurate is CT perfusion for detecting large-vessel occlusion?','Does early mobilisation shorten ICU stay compared with usual care?','What is living with epilepsy like for young mothers?'], slotL:{P:'Population',E:{aet:'Exposure',ther:'Intervention',dx:'Index test',px:'Predictor',desc:'Characteristic',qual:'Phenomenon',syn:'Intervention',mix:'Exposure'},C:{dx:'Reference standard',def:'Comparison'},O:{dx:'Target condition',def:'Outcome'}}, auto:'auto', detected:'detected from your question', cvPick:'Designs still possible', cvPickS:'Answer in the panel beside to narrow them, or tap one to preview it', cvStart:'Write your question above, and your study will be drawn here', yourStudy:'Your study', sYes:'You can write', sNo:'You cannot write', meth:'Methods line', allMap:'Map of all 38 designs', reached:'You reached',
- brand:'Manhaj', tag:'From question to design', nav:['Navigate','Atlas','Practice','Glossary','Sources'], lang:'العربية',
- h1:'Write your question. Watch your study take shape.', lede:'Manhaj turns your research question into a study design drawn in your own words, then writes the conclusion the design allows next to the one it forbids. Every decision cites a published source.',
+ brand:'Reviewer 2', tag:'From idea to design', nav:['Navigate','Atlas','Practice','Glossary','Sources'], lang:'العربية',
+ h1:'Write your question. Watch your study take shape.', lede:'Reviewer 2 turns your research question into a study design drawn in your own words, then writes the conclusion the design allows next to the one it forbids. Every decision cites a published source.',
  st:[['Start from your question','Not from a design name you memorised.'],['Follow the line','Every answer narrows the designs on the map.'],['Leave with a justified design','With its limits and references, ready to copy.']], step:'Step', of:'of', back:'Back', restart:'Start again', yourPath:'Your path', more:n=>n?`at most ${n} more`:'last step', left:n=>`${n} design${n>1?'s':''} still possible`, eg:'e.g.', editHint:'Tap any step to change your answer', instead:'Choose instead if', details:'Details and references', showMap:'Map', resumed:'Picked up where you left off', review:'Review your mistakes', allRight:'No mistakes. Well done.', byType:'By type', correctIs:'Correct answer',
  mapH:'Design map', mapP:'Each line is a kind of question; each station is a design. Tap any station to read about it.', legCand:'possible', legHere:'your design',
  result:'Suggested design', ceil:'Strongest claim it supports', rungs:['Describe','Association','Cause, with assumptions','Cause'],
@@ -35,7 +35,7 @@ en:{askL:'Write your research question in your own words', askP:'e.g. Is short s
  pAll:'All', pD:'Pick the design', pC:'Check the claim', q:'Question', score:'Score', next:'Next', finish:'See result', again:'Try again', right:'Correct.', wrong:'Not quite.', best:'Previous best', done:'Practice complete',
  gloH:'Glossary', gloL:'Every term in English and Arabic, with an exact definition and a source.', gloFind:'Search the glossary',
  srcH:'Sources', srcL:'Every decision and definition in the app rests on one of these references.',
- status:'Beta · awaiting external methodological review. A learning tool, not a substitute for your supervisor or statistician.', foot:'Manhaj · from The Tract. Educational, free, with every reference published.',
+ status:'Beta · awaiting external methodological review. A learning tool, not a substitute for your supervisor or statistician.', foot:'Reviewer 2 · from The Tract. Educational, free, with every reference published.',
  just:'Study design justification', jQ:'Question type', jPath:'Decisions', jD:'Design', jCeil:'Strongest claim', jCan:'Supports', jCannot:'Does not support', jB:'Sources of error to address', jG:'Reporting guideline', jS:'References'}
 };
 
@@ -210,7 +210,7 @@ function justification(){
     `${t('jB')}: ${d.b.map(b => L(G[b].n)).join(lang==='ar'?'، ':', ')}`,
     `${t('jG')}: ${d.g}`,
     `${t('jS')}:`, ...d.s.map(k => `  - ${SRC[k]}`),
-    '', 'Manhaj · The Tract'
+    '', 'Reviewer 2 · The Tract · https://mahham20022-art.github.io/reviewer2/'
   ].join('\n');
 }
 
@@ -378,7 +378,7 @@ function route(){
 }
 function applyLang(){
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  document.title = lang === 'ar' ? 'منهج · Manhaj' : 'Manhaj · منهج';
+  document.title = lang === 'ar' ? 'المراجِع الثاني · Reviewer 2' : 'Reviewer 2 · المراجِع الثاني';
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
   $('#nav').innerHTML = [['build', lang==='ar'?'ابنِ بحثك':'Build'], ['atlas', lang==='ar'?'تعلّم':'Learn']].map(([v,n]) => `<a href="#${v}" data-v="${v}">${n}</a>`).join('');
   document.querySelectorAll('[data-sub]').forEach(el => el.innerHTML = ['atlas','practice','glossary','sources'].map((v,i) => `<a href="#${v}" data-v="${v}">${[t('nav')[1],t('nav')[2],t('nav')[3],t('nav')[4]][i]}</a>`).join(''));
@@ -427,7 +427,7 @@ document.addEventListener('input', e => {
 window.addEventListener('hashchange', route);
 document.addEventListener('toggle', e => { if (e.target.classList?.contains('mapd')) mapOpen = e.target.open; }, true);
 const sp = $('#splash'); if (sp) {
-let seen = false; try { seen = sessionStorage.getItem('manhaj.splash') === '1'; sessionStorage.setItem('manhaj.splash','1'); } catch {}
+let seen = false; try { seen = sessionStorage.getItem('r2.splash') === '1'; sessionStorage.setItem('r2.splash','1'); } catch {}
 const hideSplash = () => { sp.classList.add('gone'); setTimeout(() => sp.remove(), 600); };
 if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) sp.remove(); else { setTimeout(hideSplash, 2300); sp.addEventListener('click', hideSplash); } }
 const saved = store.get('path', []);
