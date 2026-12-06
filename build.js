@@ -100,6 +100,10 @@ const fourDots = () => `<div class="lens4">${ORDER.map(k => { const l = F.LENS[k
 function home(){
   const has = s.result || s.trail.length;
   return `<section class="home">
+    <div class="pulse" aria-hidden="true"><svg viewBox="0 0 220 220"><g class="pr">
+      <circle class="pc a" cx="82" cy="82" r="62" style="fill:var(--k-p)"/><circle class="pc b" cx="138" cy="82" r="62" style="fill:var(--k-d)"/>
+      <circle class="pc c" cx="82" cy="138" r="62" style="fill:var(--k-i)"/><circle class="pc d" cx="138" cy="138" r="62" style="fill:var(--k-t)"/></g>
+      <circle class="pk" cx="110" cy="110" r="27"/><text x="110" y="117" text-anchor="middle" class="pt">R2</text></svg></div>
     <h1 tabindex="-1">${t('h1')}</h1><p class="sub">${t('sub')}</p>
     ${has ? `<button class="resume" data-b="resume"><span><small>${t('resumeL')}</small><b>${s.result ? esc(L(D[s.result].n)) : esc(s.idea || L(F.S[s.at]?.q))}</b></span><em>${t('resume')} ${fwd()}</em></button>` : ''}
     <div class="ideabox">
@@ -183,7 +187,7 @@ function design(){
       ${ladder(d)}
       <div id="claims">${claimsHTML(id)}</div>
       <p class="qsent" id="qsent" dir="auto"><small>${t('qs')}</small>${esc(questionSentence())}</p>
-      <p class="brandline">${lang==='ar'?'المراجِع الثاني':'Reviewer 2'} · The Tract</p>
+      <p class="brandline">${lang==='ar'?'المراجِع الثاني':'Reviewer 2'}</p>
     </div>
     <div class="row end"><button class="ghost" data-b="share">${t('share')}</button><button class="go" data-b="plan">${t('buildPlan')} ${fwd()}</button></div>
     <div class="bpw" id="bp" style="--c:${line.c}">${Studio.blueprint(id, d.line, s.slots, lang)}</div>
@@ -285,7 +289,7 @@ function planText(){
     `${t('enemies')}:`, ...F.defences(s.result).map(e => `  - ${L(F.ENEMY[e.k])}: ${L(e.d)}`),
     `${t('guide')}: ${d.g} (equator-network.org)`,
     `${ar?'المراجع':'References'}:`, ...d.s.map(k => '  - ' + window.MJ.S[k]),
-    '', `${ar ? 'المراجِع الثاني' : 'Reviewer 2'} · The Tract · ${APP}`,
+    '', `${ar ? 'المراجِع الثاني' : 'Reviewer 2'} · ${APP}`,
   ].filter(x => x !== '').join('\n');
 }
 async function share(){

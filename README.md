@@ -1,6 +1,6 @@
 # Reviewer 2 · المراجِع الثاني
 
-From your first idea to a study design Reviewer 2 can't fault. By [The Tract](https://thetract.org).
+From your first idea to a study design Reviewer 2 can't fault.
 
 A free, bilingual (Arabic/English) research methodology compass for clinicians and anyone with a research idea:
 

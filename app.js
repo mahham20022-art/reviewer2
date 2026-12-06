@@ -19,7 +19,7 @@ ar:{askL:'اكتب سؤالك البحثي بكلماتك', askP:'مثال: هل
  pAll:'الكل', pD:'اختر التصميم', pC:'افحص الاستنتاج', q:'سؤال', score:'النتيجة', next:'التالي', finish:'النتيجة النهائية', again:'أعد المحاولة', right:'صحيح.', wrong:'ليس تماماً.', best:'أفضل نتيجة سابقة', done:'أنهيت التدريب',
  gloH:'المصطلحات', gloL:'كل مصطلح بالعربية والإنجليزية، بتعريف دقيق ومرجع.', gloFind:'ابحث في المصطلحات',
  srcH:'المصادر', srcL:'كل قرار وتعريف في التطبيق يستند إلى أحد هذه المراجع.',
- status:'نسخة تجريبية · بانتظار مراجعة منهجية خارجية. أداة تعليمية، لا بديل عن مشرفك أو إحصائيك.', foot:'المراجِع الثاني · من The Tract. تعليمي، مجاني، ومراجعه كلها منشورة.',
+ status:'نسخة تجريبية · بانتظار مراجعة منهجية خارجية. أداة تعليمية، لا بديل عن مشرفك أو إحصائيك.', foot:'المراجِع الثاني. تعليمي، مجاني، ومراجعه كلها منشورة.',
  just:'مبرر اختيار التصميم', jQ:'نوع السؤال', jPath:'القرارات', jD:'التصميم', jCeil:'أقصى استنتاج', jCan:'يسمح', jCannot:'لا يسمح', jB:'مصادر الخطأ التي يجب معالجتها', jG:'دليل الإبلاغ', jS:'المراجع'},
 en:{askL:'Write your research question in your own words', askP:'e.g. Is short sleep associated with high blood pressure in on-call doctors?', exs:['Does smoking raise the risk of stroke?','How accurate is CT perfusion for detecting large-vessel occlusion?','Does early mobilisation shorten ICU stay compared with usual care?','What is living with epilepsy like for young mothers?'], slotL:{P:'Population',E:{aet:'Exposure',ther:'Intervention',dx:'Index test',px:'Predictor',desc:'Characteristic',qual:'Phenomenon',syn:'Intervention',mix:'Exposure'},C:{dx:'Reference standard',def:'Comparison'},O:{dx:'Target condition',def:'Outcome'}}, auto:'auto', detected:'detected from your question', cvPick:'Designs still possible', cvPickS:'Answer in the panel beside to narrow them, or tap one to preview it', cvStart:'Write your question above, and your study will be drawn here', yourStudy:'Your study', sYes:'You can write', sNo:'You cannot write', meth:'Methods line', allMap:'Map of all 38 designs', reached:'You reached',
  brand:'Reviewer 2', tag:'From idea to design', nav:['Navigate','Atlas','Practice','Glossary','Sources'], lang:'العربية',
@@ -35,7 +35,7 @@ en:{askL:'Write your research question in your own words', askP:'e.g. Is short s
  pAll:'All', pD:'Pick the design', pC:'Check the claim', q:'Question', score:'Score', next:'Next', finish:'See result', again:'Try again', right:'Correct.', wrong:'Not quite.', best:'Previous best', done:'Practice complete',
  gloH:'Glossary', gloL:'Every term in English and Arabic, with an exact definition and a source.', gloFind:'Search the glossary',
  srcH:'Sources', srcL:'Every decision and definition in the app rests on one of these references.',
- status:'Beta · awaiting external methodological review. A learning tool, not a substitute for your supervisor or statistician.', foot:'Reviewer 2 · from The Tract. Educational, free, with every reference published.',
+ status:'Beta · awaiting external methodological review. A learning tool, not a substitute for your supervisor or statistician.', foot:'Reviewer 2. Educational, free, with every reference published.',
  just:'Study design justification', jQ:'Question type', jPath:'Decisions', jD:'Design', jCeil:'Strongest claim', jCan:'Supports', jCannot:'Does not support', jB:'Sources of error to address', jG:'Reporting guideline', jS:'References'}
 };
 
@@ -210,7 +210,7 @@ function justification(){
     `${t('jB')}: ${d.b.map(b => L(G[b].n)).join(lang==='ar'?'، ':', ')}`,
     `${t('jG')}: ${d.g}`,
     `${t('jS')}:`, ...d.s.map(k => `  - ${SRC[k]}`),
-    '', 'Reviewer 2 · The Tract · https://mahham20022-art.github.io/reviewer2/'
+    '', 'Reviewer 2 · https://mahham20022-art.github.io/reviewer2/'
   ].join('\n');
 }
 
@@ -386,7 +386,7 @@ function applyLang(){
   document.querySelectorAll('[data-sub]').forEach(el => el.innerHTML = ['atlas','practice','glossary','sources'].map((v,i) => `<a href="#${v}" data-v="${v}">${[t('nav')[1],t('nav')[2],t('nav')[3],t('nav')[4]][i]}</a>`).join(''));
   window.BUILD && BUILD.setLang(lang);
   $('#lang').textContent = lang === 'ar' ? 'EN' : 'ع'; $('#lang').setAttribute('aria-label', t('lang'));
-  const bt = $('#brandt'); if (bt) bt.innerHTML = lang === 'ar' ? '<b>المراجِع الثاني</b><small><span class="en">Reviewer 2</span> · The Tract</small>' : '<b>Reviewer 2</b><small>المراجِع الثاني · The Tract</small>';
+  const bt = $('#brandt'); if (bt) bt.innerHTML = lang === 'ar' ? '<b>المراجِع الثاني</b><small class="en">Reviewer 2</small>' : '<b>Reviewer 2</b><small>المراجِع الثاني</small>';
   $('#qtext').placeholder = t('askP'); $('#qtext').value = qtext;
   $('#exs').innerHTML = t('exs').map(x => `<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('');
   if (location.hash === '#navigate'){ renderSlots(); renderNav(); renderMap(); }
@@ -429,10 +429,6 @@ document.addEventListener('input', e => {
 });
 window.addEventListener('hashchange', route);
 document.addEventListener('toggle', e => { if (e.target.classList?.contains('mapd')) mapOpen = e.target.open; }, true);
-const sp = $('#splash'); if (sp) {
-let seen = false; try { seen = sessionStorage.getItem('r2.splash') === '1'; sessionStorage.setItem('r2.splash','1'); } catch {}
-const hideSplash = () => { sp.classList.add('gone'); setTimeout(() => sp.remove(), 600); };
-if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) sp.remove(); else { setTimeout(hideSplash, 2300); sp.addEventListener('click', hideSplash); } }
 const saved = store.get('path', []);
 if (Array.isArray(saved) && saved.length){ replay(saved); }
 applyLang();
